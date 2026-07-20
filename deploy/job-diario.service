@@ -1,0 +1,41 @@
+[Unit]
+Description=Job diario - Boletin Oficial Mendoza (contenedor)
+# Se conecta a Postgres por la red interna de docker compose del repo "WEB
+# Info Boletin Oficial" (--network app_default más abajo, verificar el
+# nombre real con "docker network ls" antes de instalar), por eso depende de
+# docker.service. Nota: esto solo garantiza que el daemon de Docker esté
+# arriba, no que el contenedor de Postgres ya haya pasado su healthcheck —
+# en el caso raro de un reinicio justo en el horario del timer, la corrida
+# puede fallar por connection refused; como el job es idempotente
+# (boletines.id_pdf), la corrida del día siguiente lo resuelve sin
+# intervención.
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/job-diario/.env
+# Trae la imagen más reciente antes de cada corrida — así un push a main del
+# repo (que dispara .github/workflows/build.yml) queda disponible solo, sin
+# tener que reinstalar nada acá.
+ExecStartPre=/usr/bin/docker pull ghcr.io/augusto539/job-diario-boletin-oficial:latest
+ExecStart=/usr/bin/docker run --rm \
+  --name job-diario-run \
+  --network app_default \
+  --env-file /opt/job-diario/.env \
+  -v /opt/job-diario/data:/app/data-runtime \
+  ghcr.io/augusto539/job-diario-boletin-oficial:latest
+# Si por lo que sea la corrida se cuelga (red, API lenta), no dejar el
+# contenedor corriendo para siempre — cortar y que se note. La descarga de
+# los ~200MB de padrones ARCA + la extracción de varios PDFs (ej. tras un
+# feriado con más de una edición pendiente) puede superar los 30 min.
+TimeoutStartSec=3600
+# Si el contenedor muere ANTES de que run_diario.py llegue a su propio
+# except (ej. lo mata TimeoutStartSec, o un crash de intérprete),
+# _enviar_alerta_fallo() nunca corre y no hay mail. Esta unit de respaldo,
+# independiente de la imagen, cubre ese caso — ver
+# job-diario-alerta-fallo.service.
+OnFailure=job-diario-alerta-fallo.service
+
+[Install]
+WantedBy=multi-user.target

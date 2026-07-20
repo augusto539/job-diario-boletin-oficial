@@ -1,0 +1,1203 @@
+tipo,codigo,descripcion,seccion,grupo,notas
+seccion,A,"AGRICULTURA, GANADERÍA, CAZA, SILVICULTURA Y PESCA",,,
+grupo,011,Cultivos temporales,A,,
+actividad,011111,Cultivo de arroz,A,011,
+actividad,011112,Cultivo de trigo,A,011,
+actividad,011119,"Cultivo de cereales n.c.p., excepto los de uso forrajero",A,011,"(Incluye alforfón, cebada cervecera, etc.)"
+actividad,011121,Cultivo de maíz,A,011,
+actividad,011129,Cultivo de cereales de uso forrajero n.c.p.,A,011,
+actividad,011130,Cultivo de pastos de uso forrajero,A,011,
+actividad,011211,Cultivo de soja,A,011,
+actividad,011291,Cultivo de girasol,A,011,
+actividad,011299,Cultivo de oleaginosas n.c.p. excepto soja y girasol,A,011,"(Incluye los cultivos de oleaginosas para aceites comestibles y/o uso industrial: cártamo, colza, jojoba, lino oleaginoso, maní, ricino, sésamo, tung, etc.)"
+actividad,011310,"Cultivo de papa, batata y mandioca",A,011,
+actividad,011321,Cultivo de tomate,A,011,
+actividad,011329,"Cultivo de bulbos, brotes, raíces y hortalizas de fruto n.c.p.",A,011,"(Incluye ají, ajo, alcaparra, berenjena, cebolla, calabaza, espárrago, frutilla, melón, pepino, pimiento, sandía, zanahoria, zapallo, zapallito, etc.)"
+actividad,011331,Cultivo de hortalizas de hoja y de otras hortalizas frescas,A,011,"(Incluye acelga, apio, coles, espinaca, lechuga, perejil, radicheta, repollo, etc.)"
+actividad,011341,Cultivo de legumbres frescas,A,011,"(Incluye arveja, chaucha, haba, lupino, etc.)"
+actividad,011342,Cultivo de legumbres secas,A,011,"(Incluye garbanzo, lenteja, poroto, etc.)"
+actividad,011400,Cultivo de tabaco,A,011,
+actividad,011501,Cultivo de algodón,A,011,
+actividad,011509,Cultivo de plantas para la obtención de fibras n.c.p.,A,011,"(Incluye abacá, cáñamo, formio, lino textil, maíz de Guinea, ramio, yute, etc.)"
+actividad,011911,Cultivo de flores,A,011,
+actividad,011912,Cultivo de plantas ornamentales,A,011,
+actividad,011990,Cultivos temporales n.c.p.,A,011,
+grupo,012,Cultivos perennes,A,,
+actividad,012110,Cultivo de vid para vinificar,A,012,
+actividad,012121,Cultivo de uva de mesa,A,012,
+actividad,012200,Cultivo de frutas cítricas,A,012,"(Incluye bergamota, lima, limón, mandarina, naranja, pomelo, kinoto, etc.)"
+actividad,012311,Cultivo de manzana y pera,A,012,
+actividad,012319,Cultivo de frutas de pepita n.c.p.,A,012,"(Incluye membrillo, níspero, etc.)"
+actividad,012320,Cultivo de frutas de carozo,A,012,"(Incluye cereza, ciruela, damasco, durazno, pelón, etc.)"
+actividad,012410,Cultivo de frutas tropicales y subtropicales,A,012,"(Incluye banana, ananá, mamón, palta, etc.)"
+actividad,012420,Cultivo de frutas secas,A,012,"(Incluye almendra, avellana, castaña, nuez, pistacho, etc.)"
+actividad,012490,Cultivo de frutas n.c.p.,A,012,"(Incluye kiwi, arándanos, mora, grosella, etc.)"
+actividad,012510,Cultivo de caña de azúcar,A,012,
+actividad,012590,Cultivo de plantas sacaríferas n.c.p.,A,012,"(Incluye remolacha azucarera, etc.)"
+actividad,012600,Cultivo de frutos oleaginosos,A,012,"(Incluye el cultivo de olivo, coco, palma, etc.)"
+actividad,012701,Cultivo de yerba mate,A,012,
+actividad,012709,Cultivo de té y otras plantas cuyas hojas se utilizan para preparar infusiones,A,012,
+actividad,012800,Cultivo de especias y de plantas aromáticas y medicinales,A,012,
+actividad,012900,Cultivos perennes n.c.p.,A,012,
+grupo,013,Producción de semillas y de otras formas de propagación de cultivos agrícolas,A,,
+actividad,013011,Producción de semillas híbridas de cereales y oleaginosas,A,013,
+actividad,013012,"Producción de semillas varietales o autofecundadas de cereales, oleaginosas, y forrajeras",A,013,
+actividad,013013,"Producción de semillas de hortalizas y legumbres, flores y plantas ornamentales y árboles frutales",A,013,
+actividad,013019,Producción de semillas de cultivos agrícolas n.c.p.,A,013,
+actividad,013020,Producción de otras formas de propagación de cultivos agrícolas,A,013,"(Incluye gajos, bulbos, estacas enraizadas o no, esquejes, plantines, etc.)"
+grupo,014,Cría de animales,A,,
+actividad,014113,"Cría de ganado bovino, excepto la realizada en cabañas y para la producción de leche",A,014,(Incluye: ganado bubalino)
+actividad,014114,Invernada de ganado bovino excepto el engorde en corrales (Feed-Lot),A,014,
+actividad,014115,Engorde en corrales (Feed-Lot),A,014,
+actividad,014121,Cría de ganado bovino realizada en cabañas,A,014,(Incluye: ganado bubalino y la producción de semen)
+actividad,014211,"Cría de ganado equino, excepto la realizada en haras",A,014,"(Incluye equinos de trabajo, asnos, mulas, burdéganos)"
+actividad,014221,Cría de ganado equino realizada en haras,A,014,(Incluye la producción de semen)
+actividad,014300,Cría de camélidos,A,014,"(Incluye alpaca, guanaco, llama, vicuña)"
+actividad,014410,Cría de ganado ovino -excepto en cabañas y para la producción de lana y leche-,A,014,
+actividad,014420,Cría de ganado ovino realizada en cabañas,A,014,
+actividad,014430,Cría de ganado caprino -excepto la realizada en cabañas y para producción de pelos y de leche-,A,014,
+actividad,014440,Cría de ganado caprino realizada en cabañas,A,014,
+actividad,014510,"Cría de ganado porcino, excepto la realizada en cabañas",A,014,
+actividad,014520,Cría de ganado porcino realizado en cabañas,A,014,
+actividad,014610,Producción de leche bovina,A,014,(Incluye la cría para la producción de leche de vaca y la producción de leche bubalina)
+actividad,014620,Producción de leche de oveja y de cabra,A,014,
+actividad,014710,Producción de lana y pelo de oveja y cabra (cruda),A,014,
+actividad,014720,Producción de pelos de ganado n.c.p.,A,014,
+actividad,014810,"Cría de aves de corral, excepto para la producción de huevos",A,014,
+actividad,014820,Producción de huevos,A,014,
+actividad,014910,Apicultura,A,014,"(Incluye la producción de miel, jalea real, polen, propóleo, etc.)"
+actividad,014920,Cunicultura,A,014,
+actividad,014930,"Cría de animales pelíferos, pilíferos y plumíferos, excepto de las especies ganaderas",A,014,"(Incluye cría de visón, nutria, chinchilla, reptiles, etc.)"
+actividad,014990,"Cría de animales y obtención de productos de origen animal, n.c.p.",A,014,"(Incluye ciervo, gato, gusano de seda, lombriz, pájaro, perro, rana, animales para experimentación, caracoles vivos, frescos, congelados y secos -excepto marinos-, cera de insectos excepto la de abeja, etc.)"
+grupo,016,Servicios de apoyo agrícolas y pecuarios,A,,
+actividad,016111,"Servicios de labranza, siembra, transplante y cuidados culturales",A,016,
+actividad,016112,"Servicios de pulverización, desinfección y fumigación terrestre",A,016,
+actividad,016113,"Servicios de pulverización, desinfección y fumigación aérea",A,016,
+actividad,016119,"Servicios de maquinaria agrícola n.c.p., excepto los de cosecha mecánica",A,016,"(Incluye clasificado y/o tamañado, rastrillado, roturación de terreno, etc.)"
+actividad,016120,Servicios de cosecha mecánica,A,016,"(Incluye la cosecha mecánica de granos, caña de azúcar, algodón, forrajes, el enfardado, enrollado, etc.)"
+actividad,016130,Servicios de contratistas de mano de obra agrícola,A,016,"(Incluye la poda de árboles, transplante, cosecha manual de citrus, algodón, etc.)"
+actividad,016140,Servicios de post cosecha,A,016,"(Incluye servicios de lavado de papas, acondicionamiento, limpieza, etc, de granos antes de ir a los mercados primarios) | (Excluye los servicios de procesamiento de semillas para su siembra)"
+actividad,016150,Servicios de procesamiento de semillas para su siembra,A,016,(Incluye la selección de semillas)
+actividad,016190,Servicios de apoyo agrícolas n.c.p,A,016,"(Incluye explotación de sistemas de riego, injertos de plantas, construcción y plantación de almácigos, alquiler de colmenas, etc.) | (No incluye mantenimiento de jardines, parques y cementerios: actividad 813000; planificación y diseño paisajista: actividad 711009)"
+actividad,016210,Inseminación artificial y servicios n.c.p. para mejorar la reproducción de los animales y el rendimiento de sus productos,A,016,
+actividad,016220,Servicios de contratistas de mano de obra pecuaria,A,016,"(Incluye arreo, castración de aves, pasturaje, etc.)"
+actividad,016230,Servicios de esquila de animales,A,016,
+actividad,016291,"Servicios para el control de plagas, baños parasiticidas, etc.",A,016,
+actividad,016292,Albergue y cuidado de animales de terceros,A,016,
+actividad,016299,Servicios de apoyo pecuarios n.c.p.,A,016,
+grupo,017,"Caza, repoblación de animales de caza y servicios de apoyo",A,,
+actividad,017010,Caza y repoblación de animales de caza,A,017,"(Incluye la caza de animales para obtener carne, pieles y cueros y la captura de animales vivos para zoológicos, animales de compañía, para investigación, etc.)"
+actividad,017020,Servicios de apoyo para la caza,A,017,
+grupo,021,Silvicultura,A,,
+actividad,021010,Plantación de bosques,A,021,
+actividad,021020,Repoblación y conservación de bosques nativos y zonas forestadas,A,021,
+actividad,021030,Explotación de viveros forestales,A,021,(Incluye propagación de especies forestales)
+grupo,022,Extracción de productos forestales,A,,
+actividad,022010,Extracción de productos forestales de bosques cultivados,A,022,"(Incluye tala de árboles, desbaste de troncos y producción de madera en bruto, leña, postes)"
+actividad,022020,Extracción de productos forestales de bosques nativos,A,022,"(Incluye tala de árboles, desbaste de troncos y producción de madera en bruto, leña, postes, la extracción de rodrigones, varas, varillas y la recolección de gomas naturales, líquenes, musgos, resinas y de rosa mosqueta,etc)"
+grupo,024,Servicios de apoyo a la silvicultura,A,,
+actividad,024010,Servicios forestales para la extracción de madera,A,024,"(Incluye tala de árboles, acarreo y transporte en el interior del bosque, servicios realizados por terceros, etc.)"
+actividad,024020,Servicios forestales excepto los servicios para la extracción de madera,A,024,"(Incluye protección contra incendios, evaluación de masas forestales en pie, estimación del valor de la madera, etc.)"
+grupo,031,Pesca y servicios de apoyo,A,,
+actividad,031110,Pesca de organismos marinos; excepto cuando es realizada en buques procesadores,A,031,
+actividad,031120,Pesca y elaboración de productos marinos realizada a bordo de buques procesadores,A,031,
+actividad,031130,"Recolección de organismos marinos excepto peces, crustáceos y moluscos",A,031,(Incluye la recolección de algas marinas)
+actividad,031200,Pesca continental: fluvial y lacustre,A,031,
+actividad,031300,Servicios de apoyo para la pesca,A,031,
+grupo,032,"Explotación de criaderos de peces, granjas piscícolas y otros frutos acuáticos (acuicultura)",A,,
+actividad,032000,"Explotación de criaderos de peces, granjas piscícolas y otros frutos acuáticos (acuicultura)",A,032,
+seccion,B,EXPLOTACIÓN DE MINAS Y CANTERAS,,,
+grupo,051,Extracción y aglomeración de carbón,B,,
+actividad,051000,Extracción y aglomeración de carbón,B,051,"(Incluye la producción de hulla no aglomerada, antracita, carbón bituminoso no aglomerado, ovoides y combustibles sólidos análogos a base de hulla, etc.)"
+grupo,052,Extracción y aglomeración de lignito,B,,
+actividad,052000,Extracción y aglomeración de lignito,B,052,(Incluye la producción de lignito aglomerado y no aglomerado)
+grupo,061,Extracción de petróleo crudo,B,,
+actividad,061000,Extracción de petróleo crudo,B,061,"(Incluye arenas alquitraníferas, esquistos bituminosos o lutitas, aceites de petróleo y de minerales bituminosos, petróleo, etc.)"
+grupo,062,Extracción de gas natural,B,,
+actividad,062000,Extracción de gas natural,B,062,(Incluye gas natural licuado y gaseoso)
+grupo,071,Extracción de minerales de hierro,B,,
+actividad,071000,Extracción de minerales de hierro,B,071,"(Incluye hematitas, limonitas, magnetitas, siderita, etc.)"
+grupo,072,Extracción de minerales metalíferos no ferrosos,B,,
+actividad,072100,Extracción de minerales y concentrados de uranio y torio,B,072,
+actividad,072910,Extracción de metales preciosos,B,072,
+actividad,072990,"Extracción de minerales metalíferos no ferrosos n.c.p., excepto minerales de uranio y torio",B,072,"(Incluye aluminio, cobre, estaño, manganeso, níquel, plomo, volframio, antimonio, bismuto, cinc, molibdeno, titanio, circonio, niobio, tántalo, vanadio, cromo, cobalto)"
+grupo,081,"Extracción de piedra, arena y arcillas",B,,
+actividad,081100,Extracción de rocas ornamentales,B,081,"(Incluye areniscas, cuarcita, dolomita, granito, mármol, piedra laja, pizarra, serpentina, etc.)"
+actividad,081200,Extracción de piedra caliza y yeso,B,081,"(Incluye caliza, castina, conchilla, riolita, yeso natural, anhidrita, etc.)"
+actividad,081300,"Extracción de arenas, canto rodado y triturados pétreos",B,081,"(Incluye arena para construcción, arena silícea, otras arenas naturales, canto rodado, dolomita triturada, salto triturado, piedra partida y otros triturados pétreos, etc.)"
+actividad,081400,Extracción de arcilla y caolín,B,081,"(Incluye andalucita, arcillas, bentonita, caolín, pirofilita, silimanita, mullita, tierra de chamota o de dinas, etc.)"
+grupo,089,Explotación de minas y canteras n.c.p.,B,,
+actividad,089110,Extracción de minerales para la fabricación de abonos excepto turba,B,089,"(Incluye guano, silvita, silvinita y otras sales de potasio naturales, etc.)"
+actividad,089120,Extracción de minerales para la fabricación de productos químicos,B,089,"(Incluye azufre, boracita e hidroboracita, calcita, celestina, colemanita, fluorita, litio y sales de litio naturales, sulfato de aluminio, sulfato de hierro, sulfato de magnesio, sulfato de sodio, ocres, tinkal, ulexita, asfaltita, laterita, etc.)"
+actividad,089200,Extracción y aglomeración de turba,B,089,(Incluye la producción de turba utilizada como corrector de suelos)
+actividad,089300,Extracción de sal,B,089,
+actividad,089900,Explotación de minas y canteras n.c.p.,B,089,"(Incluye amianto, cuarzo, diatomita, piedra pómez, ágata, agua marina, amatista, cristal de roca, rodocrosita, topacio, corindón, feldespato, mica, zeolita, perlita, granulado volcánico, puzolana, toba, talco, vermiculita, tosca, grafito, etc.)"
+grupo,091,Servicios de apoyo para la extracción de petróleo y gas natural,B,,
+actividad,091000,Servicios de apoyo para la extracción de petróleo y gas natural,B,091,
+grupo,099,"Servicios de apoyo para la minería, excepto para la extracción de petróleo y gas natural",B,,
+actividad,099000,"Servicios de apoyo para la minería, excepto para la extracción de petróleo y gas natual",B,099,
+seccion,C,INDUSTRIA MANUFACTURERA,,,
+grupo,101,"Producción y procesamiento de carne y productos cárnicos, excepto pescado",C,,
+actividad,101011,Matanza de ganado bovino,C,101,(Incluye búfalos)
+actividad,101012,Procesamiento de carne de ganado bovino,C,101,
+actividad,101013,Saladero y peladero de cueros de ganado bovino,C,101,
+actividad,101020,Producción y procesamiento de carne de aves,C,101,
+actividad,101030,Elaboración de fiambres y embutidos,C,101,
+actividad,101040,Matanza de ganado excepto el bovino y procesamiento de su carne,C,101,"(Incluye ganado ovino, porcino, equino, etc.)"
+actividad,101091,Fabricación de aceites y grasas de origen animal,C,101,
+actividad,101099,Matanza de animales n.c.p. y procesamiento de su carne; elaboración de subproductos cárnicos n.c.p.,C,101,"(Incluye producción de carne fresca, refrigerada o congelada de liebre, conejo, animales de caza, etc.)"
+grupo,102,Elaboración de pescado y productos de pescado,C,,
+actividad,102001,"Elaboración de pescados de mar, crustáceos y productos marinos",C,102,
+actividad,102002,Elaboración de pescados de ríos y lagunas y otros productos fluviales y lacustres,C,102,
+actividad,102003,"Fabricación de aceites, grasas, harinas y productos a base de pescados",C,102,
+grupo,103,"Preparación de frutas, hortalizas y legumbres",C,,
+actividad,103011,"Preparación de conservas de frutas, hortalizas y legumbres",C,103,
+actividad,103012,"Elaboración y envasado de dulces, mermeladas y jaleas",C,103,
+actividad,103020,"Elaboración de jugos naturales y sus concentrados, de frutas, hortalizas y legumbres",C,103,"(No incluye la elaboración de jugos para diluir o en polvo llamados ""sintéticos"" o de un contenido en jugos naturales inferior al 50% actividad 110492)"
+actividad,103030,"Elaboración de frutas, hortalizas y legumbres congeladas",C,103,
+actividad,103091,Elaboración de hortalizas y legumbres deshidratadas o desecadas; preparación n.c.p. de hortalizas y legumbres,C,103,"(Incluye la elaboración de harina y escamas de papa, sémola de hortalizas y legumbres, hortalizas y legumbres deshidratadas, etc.)"
+actividad,103099,Elaboración de frutas deshidratadas o desecadas; preparación n.c.p. de frutas,C,103,
+grupo,104,Elaboración de aceites y grasas de origen vegetal,C,,
+actividad,104011,Elaboración de aceites y grasas vegetales sin refinar,C,104,
+actividad,104012,Elaboración de aceite de oliva,C,104,
+actividad,104013,Elaboración de aceites y grasas vegetales refinados,C,104,(No incluye aceite de oliva -actividad 104012-)
+actividad,104020,Elaboración de margarinas y grasas vegetales comestibles similares,C,104,
+grupo,105,Elaboración de productos lácteos,C,,
+actividad,105010,Elaboración de leches y productos lácteos deshidratados,C,105,"(Incluye la obtención de quesos, helados, manteca, postres lácteos, yogur y otros productos lácteos fermentados o coagulados cuando son obtenidos en forma integrada con la producción de leche)"
+actividad,105020,Elaboración de quesos,C,105,(Incluye la producción de suero)
+actividad,105030,Elaboración industrial de helados,C,105,
+actividad,105090,Elaboración de productos lácteos n.c.p.,C,105,"(Incluye la producción de caseínas, manteca, postres, etc., cuando no son obtenidos e forma integrada con la producción de leche)"
+grupo,106,"Elaboración de productos de molinería, almidones y productos derivados del almidón",C,,
+actividad,106110,Molienda de trigo,C,106,
+actividad,106120,Preparación de arroz,C,106,
+actividad,106131,Elaboración de alimentos a base de cereales,C,106,
+actividad,106139,"Preparación y molienda de legumbres y cereales n.c.p., excepto trigo y arroz y molienda húmeda de maíz",C,106,
+actividad,106200,Elaboración de almidones y productos derivados del almidón; molienda húmeda de maíz,C,106,(Incluye la elaboración de glucosa y gluten)
+grupo,107,Elaboración de productos alimenticios n.c.p.,C,,
+actividad,107110,Elaboración de galletitas y bizcochos,C,107,
+actividad,107121,"Elaboración industrial de productos de panadería, excepto galletitas y bizcochos",C,107,"(Incluye la elaboración de productos de panadería frescos, congelados y secos)"
+actividad,107129,Elaboración de productos de panadería n.c.p.,C,107,"(Incluye la elaboración de pan, facturas, churros, pre-pizzas, masas de hojaldre, masas fritas, tortas, tartas, etc) | (No incluye la fabricación de sándwich 561040)"
+actividad,107200,Elaboración de azúcar,C,107,
+actividad,107301,Elaboración de cacao y chocolate,C,107,
+actividad,107309,Elaboración de productos de confitería n.c.p.,C,107,"(Incluye alfajores, caramelos, frutas confitadas, pastillas, gomas de mascar, etc.)"
+actividad,107410,Elaboración de pastas alimentarias frescas,C,107,
+actividad,107420,Elaboración de pastas alimentarias secas,C,107,
+actividad,107500,Elaboración de comidas preparadas para reventa,C,107,
+actividad,107911,"Tostado, torrado y molienda de café",C,107,
+actividad,107912,Elaboración y molienda de hierbas aromáticas y especias,C,107,
+actividad,107920,Preparación de hojas de té,C,107,
+actividad,107930,Elaboración de yerba mate,C,107,
+actividad,107991,"Elaboración de extractos, jarabes y concentrados",C,107,
+actividad,107992,Elaboración de vinagres,C,107,
+actividad,107999,Elaboración de productos alimenticios n.c.p.,C,107,"(Incluye la elaboración de polvos para preparar postres y gelatinas, levadura, productos para copetín, sopas, sal de mesa, mayonesa, mostaza, etc.)"
+grupo,108,Elaboración de alimentos preparados para animales,C,,
+actividad,108000,Elaboración de alimentos preparados para animales,C,108,
+grupo,109,Servicios industriales para la elaboración de alimentos y bebidas,C,,
+actividad,109000,Servicios industriales para la elaboración de alimentos y bebidas,C,109,(Incluye procesos y operaciones que permiten que el producto alimenticio y las bebidas estén en estado higiénico sanitario para consumo humano o para su utilización como materias primas de la industria.
+grupo,110,Elaboración de bebidas,C,,
+actividad,110100,"Destilación, rectificación y mezcla de bebidas espiritosas",C,110,
+actividad,110211,Elaboración de mosto,C,110,
+actividad,110212,Elaboración de vinos,C,110,(Incluye el fraccionamiento)
+actividad,110290,Elaboración de sidra y otras bebidas alcohólicas fermentadas,C,110,
+actividad,110300,"Elaboración de cerveza, bebidas malteadas y malta",C,110,
+actividad,110411,Embotellado de aguas naturales y minerales,C,110,
+actividad,110412,Fabricación de sodas,C,110,
+actividad,110420,"Elaboración de bebidas gaseosas, excepto soda",C,110,
+actividad,110491,Elaboración de hielo,C,110,
+actividad,110492,Elaboración de bebidas no alcohólicas n.c.p.,C,110,"(Incluye los jugos para diluir o en polvo llamados ""sintéticos"" o de un contenido en jugos naturales inferior al 50%) | (No incluye a los jugos naturales y sus concentrados, de frutas, hortalizas y legumbres - actividad 103020)"
+grupo,120,Elaboración de productos de tabaco,C,,
+actividad,120010,Preparación de hojas de tabaco,C,120,
+actividad,120091,Elaboración de cigarrillos,C,120,
+actividad,120099,Elaboración de productos de tabaco n.c.p.,C,120,
+grupo,131,"Fabricación de hilados y tejidos, acabado de productos textiles",C,,
+actividad,131110,Preparación de fibras textiles vegetales; desmotado de algodón,C,131,"(Incluye la preparación de fibras de yute, ramio, cáñamo y lino)"
+actividad,131120,Preparación de fibras animales de uso textil,C,131,
+actividad,131131,"Fabricación de hilados textiles de lana, pelos y sus mezclas",C,131,
+actividad,131132,Fabricación de hilados textiles de algodón y sus mezclas,C,131,
+actividad,131139,"Fabricación de hilados textiles n.c.p., excepto de lana y de algodón",C,131,
+actividad,131201,"Fabricación de tejidos (telas) planos de lana y sus mezclas, incluye hilanderías y tejedurías integradas",C,131,
+actividad,131202,"Fabricación de tejidos (telas) planos de algodón y sus mezclas, incluye hilanderías y tejedurías integradas",C,131,
+actividad,131209,"Fabricación de tejidos (telas) planos de fibras textiles n.c.p., incluye hilanderías y tejedurías integradas",C,131,
+actividad,131300,Acabado de productos textiles,C,131,
+grupo,139,Fabricación de productos textiles n.c.p.,C,,
+actividad,139100,Fabricación de tejidos de punto,C,139,
+actividad,139201,"Fabricación de frazadas, mantas, ponchos, colchas, cobertores, etc.",C,139,
+actividad,139202,Fabricación de ropa de cama y mantelería,C,139,
+actividad,139203,Fabricación de artículos de lona y sucedáneos de lona,C,139,
+actividad,139204,Fabricación de bolsas de materiales textiles para productos a granel,C,139,
+actividad,139209,"Fabricación de artículos confeccionados de materiales textiles n.c.p., excepto prendas de vestir",C,139,
+actividad,139300,Fabricación de tapices y alfombras,C,139,
+actividad,139400,"Fabricación de cuerdas, cordeles, bramantes y redes",C,139,
+actividad,139900,Fabricación de productos textiles n.c.p.,C,139,
+grupo,141,"Confección de prendas de vestir, excepto prendas de piel",C,,
+actividad,141110,"Confección de ropa interior, prendas para dormir y para la playa",C,141,
+actividad,141120,"Confección de ropa de trabajo, uniformes y guardapolvos",C,141,
+actividad,141130,Confección de prendas de vestir para bebés y niños,C,141,
+actividad,141140,Confección de prendas deportivas,C,141,
+actividad,141191,Fabricación de accesorios de vestir excepto de cuero,C,141,
+actividad,141199,"Confección de prendas de vestir n.c.p., excepto prendas de piel, cuero y de punto",C,141,
+actividad,141201,Fabricación de accesorios de vestir de cuero,C,141,
+actividad,141202,Confección de prendas de vestir de cuero,C,141,
+grupo,142,Terminación y teñido de pieles; fabricación de artículos de piel,C,,
+actividad,142000,Terminación y teñido de pieles; fabricación de artículos de piel,C,142,
+grupo,143,Fabricación de prendas de vestir de punto,C,,
+actividad,143010,Fabricación de medias,C,143,
+actividad,143020,Fabricación de prendas de vestir y artículos similares de punto,C,143,
+grupo,149,Servicios industriales para la industria confeccionista,C,,
+actividad,149000,Servicios industriales para la industria confeccionista,C,149,"(Incluye procesos de planchado y acondicionamiento de prendas: teñido, gastado a la piedra (stone wash), impermeabilizado, lavaderos y secaderos industriales, etc.)"
+grupo,151,Curtido y terminación de cueros; fabricación de artículos de marroquinería y talabartería,C,,
+actividad,151100,Curtido y terminación de cueros,C,151,
+actividad,151200,"Fabricación de maletas, bolsos de mano y similares, artículos de talabartería y artículos de cuero n.c.p.",C,151,
+grupo,152,Fabricación de calzado y de sus partes,C,,
+actividad,152011,"Fabricación de calzado de cuero, excepto calzado deportivo y ortopédico",C,152,
+actividad,152021,"Fabricación de calzado de materiales n.c.p., excepto calzado deportivo y ortopédico",C,152,
+actividad,152031,Fabricación de calzado deportivo,C,152,
+actividad,152040,Fabricación de partes de calzado,C,152,
+grupo,161,Aserrado y cepillado de madera,C,,
+actividad,161001,Aserrado y cepillado de madera nativa,C,161,
+actividad,161002,Aserrado y cepillado de madera implantada,C,161,
+grupo,162,"Fabricación de productos de madera, corcho, paja y materiales trenzables",C,,
+actividad,162100,Fabricación de hojas de madera para enchapado; fabricación de tableros contrachapados; tableros laminados; tableros de partículas y tableros y paneles n.c.p.,C,162,(Incluye la fabricación de madera terciada y machimbre)
+actividad,162201,Fabricación de aberturas y estructuras de madera para la construcción,C,162,
+actividad,162202,Fabricación de viviendas prefabricadas de madera,C,162,
+actividad,162300,Fabricación de recipientes de madera,C,162,
+actividad,162901,Fabricación de ataúdes,C,162,
+actividad,162902,Fabricación de artículos de madera en tornerías,C,162,
+actividad,162903,Fabricación de productos de corcho,C,162,
+actividad,162909,Fabricación de productos de madera n.c.p; fabricación de artículos de paja y materiales trenzables,C,162,"(Incluye enmarcado de cuadros, carpintería cuando no explicita especialidad)"
+grupo,170,Fabricación de papel y de productos de papel,C,,
+actividad,170101,Fabricación de pasta de madera,C,170,
+actividad,170102,Fabricación de papel y cartón excepto envases,C,170,
+actividad,170201,Fabricación de papel ondulado y envases de papel,C,170,
+actividad,170202,Fabricación de cartón ondulado y envases de cartón,C,170,
+actividad,170910,Fabricación de artículos de papel y cartón de uso doméstico e higiénico sanitario,C,170,
+actividad,170990,Fabricación de artículos de papel y cartón n.c.p.,C,170,(No incluye el papel de lija: 239900)
+grupo,181,Impresión y servicios relacionados con la impresión,C,,
+actividad,181101,Impresión de diarios y revistas,C,181,
+actividad,181109,"Impresión n.c.p., excepto de diarios y revistas",C,181,
+actividad,181200,Servicios relacionados con la impresión,C,181,
+grupo,182,Reproducción de grabaciones,C,,
+actividad,182000,Reproducción de grabaciones,C,182,
+grupo,191,"Fabricación de productos de hornos de ""coque""",C,,
+actividad,191000,"Fabricación de productos de hornos de ""coque""",C,191,
+grupo,192,Fabricación de productos de la refinación del petróleo,C,,
+actividad,192000,Fabricación de productos de la refinación del petróleo,C,192,
+grupo,201,Fabricación de sustancias químicas básicas,C,,
+actividad,201110,Fabricación de gases industriales y medicinales comprimidos o licuados,C,201,
+actividad,201120,Fabricación de curtientes naturales y sintéticos,C,201,
+actividad,201130,"Fabricación de materias colorantes básicas, excepto pigmentos preparados",C,201,
+actividad,201140,"Fabricación de combustible nuclear, sustancias y materiales radiactivos",C,201,
+actividad,201180,Fabricación de materias químicas inorgánicas básicas n.c.p.,C,201,
+actividad,201190,Fabricación de materias químicas orgánicas básicas n.c.p.,C,201,"(Incluye la fabricación de alcoholes excepto el etílico, sustancias químicas para la elaboración de sustancias plásticas, carbón vegetal, etc.)"
+actividad,201210,Fabricación de alcohol,C,201,
+actividad,201220,Fabricación de biocombustibles excepto alcohol,C,201,
+actividad,201300,Fabricación de abonos y compuestos de nitrógeno,C,201,
+actividad,201401,Fabricación de resinas y cauchos sintéticos,C,201,
+actividad,201409,Fabricación de materias plásticas en formas primarias n.c.p.,C,201,
+grupo,202,Fabricación de productos químicos n.c.p.,C,,
+actividad,202101,"Fabricación de insecticidas, plaguicidas y productos químicos de uso agropecuario",C,202,
+actividad,202200,"Fabricación de pinturas, barnices y productos de revestimiento similares, tintas de imprenta y masillas",C,202,
+actividad,202311,"Fabricación de preparados para limpieza, pulido y saneamiento",C,202,
+actividad,202312,Fabricación de jabones y detergentes,C,202,
+actividad,202320,"Fabricación de cosméticos, perfumes y productos de higiene y tocador",C,202,
+actividad,202906,Fabricación de explosivos y productos de pirotecnia,C,202,
+actividad,202907,"Fabricación de colas, adhesivos, aprestos y cementos excepto los odontológicos obtenidos de sustancias minerales y vegetales",C,202,
+actividad,202908,Fabricación de productos químicos n.c.p.,C,202,"(Incluye la producción de aceites esenciales, tintas excepto para imprenta, etc.)"
+grupo,203,Fabricación de fibras manufacturadas,C,,
+actividad,203000,Fabricación de fibras manufacturadas,C,203,
+grupo,204,Servicios industriales para la fabricación de sustancias y productos químicos,C,,
+actividad,204000,Servicios industriales para la fabricación de sustancias y productos químicos,C,204,
+grupo,210,"Fabricación de productos farmaceúticos, sustancias químicas medicinales y productos botánicos de uso farmaceútico",C,,
+actividad,210010,Fabricación de medicamentos de uso humano y productos farmacéuticos,C,210,
+actividad,210020,Fabricación de medicamentos de uso veterinario,C,210,
+actividad,210030,Fabricación de sustancias químicas para la elaboración de medicamentos,C,210,
+actividad,210090,Fabricación de productos de laboratorio y productos botánicos de uso farmaceútico n.c.p.,C,210,
+grupo,221,Fabricación de productos de caucho,C,,
+actividad,221110,Fabricación de cubiertas y cámaras,C,221,
+actividad,221120,Recauchutado y renovación de cubiertas,C,221,
+actividad,221901,Fabricación de autopartes de caucho excepto cámaras y cubiertas,C,221,
+actividad,221909,Fabricación de productos de caucho n.c.p.,C,221,
+grupo,222,Fabricación de productos de plástico,C,,
+actividad,222010,Fabricación de envases plásticos,C,222,
+actividad,222090,"Fabricación de productos plásticos en formas básicas y artículos de plástico n.c.p., excepto muebles",C,222,
+grupo,231,Fabricación de vidrio y productos de vidrio,C,,
+actividad,231010,Fabricación de envases de vidrio,C,231,
+actividad,231020,Fabricación y elaboración de vidrio plano,C,231,
+actividad,231090,Fabricación de productos de vidrio n.c.p.,C,231,
+grupo,239,Fabricación de productos minerales no metálicos n.c.p.,C,,
+actividad,239100,Fabricación de productos de cerámica refractaria,C,239,
+actividad,239201,Fabricación de ladrillos,C,239,
+actividad,239202,Fabricación de revestimientos cerámicos,C,239,
+actividad,239209,Fabricación de productos de arcilla y cerámica no refractaria para uso estructural n.c.p.,C,239,
+actividad,239310,Fabricación de artículos sanitarios de cerámica,C,239,
+actividad,239391,Fabricación de objetos cerámicos para uso doméstico excepto artefactos sanitarios,C,239,
+actividad,239399,Fabricación de artículos de cerámica no refractaria para uso no estructural n.c.p.,C,239,
+actividad,239410,Elaboración de cemento,C,239,
+actividad,239421,Elaboración de yeso,C,239,
+actividad,239422,Elaboración de cal,C,239,
+actividad,239510,Fabricación de mosaicos,C,239,
+actividad,239591,Elaboración de hormigón,C,239,
+actividad,239592,Fabricación de premoldeadas para la construcción,C,239,
+actividad,239593,"Fabricación de artículos de cemento, fibrocemento y yeso excepto hormigón y mosaicos",C,239,
+actividad,239600,"Corte, tallado y acabado de la piedra",C,239,
+actividad,239900,Fabricación de productos minerales no metálicos n.c.p.,C,239,"(Incluye la fabricación de abrasivos, lijas, membranas asfálticas, etc.)"
+grupo,241,Industrias básicas de hierro y acero,C,,
+actividad,241001,"Laminación y estirado. Producción de lingotes, planchas o barras fabricadas por operadores independientes",C,241,
+actividad,241009,Fabricación en industrias básicas de productos de hierro y acero n.c.p.,C,241,(Incluye la producción de hojalata)
+grupo,242,Fabricación de productos primarios de metales preciosos y metales no ferrosos,C,,
+actividad,242010,Elaboración de aluminio primario y semielaborados de aluminio,C,242,
+actividad,242090,Fabricación de productos primarios de metales preciosos y metales no ferrosos n.c.p. y sus semielaborados,C,242,
+grupo,243,Fundición de metales,C,,
+actividad,243100,Fundición de hierro y acero,C,243,
+actividad,243200,Fundición de metales no ferrosos,C,243,
+grupo,251,"Fabricación de productos metálicos para uso estructural, tanques, depósitos y generadores de vapor",C,,
+actividad,251101,Fabricación de carpintería metálica,C,251,
+actividad,251102,Fabricación de productos metálicos para uso estructural,C,251,
+actividad,251200,"Fabricación de tanques, depósitos y recipientes de metal",C,251,(Incluye la fabricación de silos)
+actividad,251300,Fabricación de generadores de vapor,C,251,
+grupo,252,Fabricación de armas y municiones,C,,
+actividad,252000,Fabricación de armas y municiones,C,252,
+grupo,259,Fabricación de productos elaborados de metal n.c.p.; servicios de trabajo de metales,C,,
+actividad,259100,"Forjado, prensado, estampado y laminado de metales; pulvimetalurgia",C,259,
+actividad,259200,Tratamiento y revestimiento de metales y trabajos de metales en general,C,259,
+actividad,259301,Fabricación de herramientas manuales y sus accesorios,C,259,
+actividad,259302,Fabricación de artículos de cuchillería y utensillos de mesa y de cocina,C,259,
+actividad,259309,"Fabricación de cerraduras, herrajes y artículos de ferretería n.c.p.",C,259,
+actividad,259910,Fabricación de envases metálicos,C,259,
+actividad,259991,Fabricación de tejidos de alambre,C,259,
+actividad,259992,Fabricación de cajas de seguridad,C,259,
+actividad,259993,Fabricación de productos metálicos de tornería y/o matricería,C,259,
+actividad,259999,Fabricación de productos elaborados de metal n.c.p.,C,259,
+grupo,261,Fabricación de componentes electrónicos,C,,
+actividad,261000,Fabricación de componentes electrónicos,C,261,
+grupo,262,Fabricación de equipos y productos informáticos,C,,
+actividad,262000,Fabricación de equipos y productos informáticos,C,262,
+grupo,263,Fabricación de equipos de comunicaciones y transmisores de radio y televisión,C,,
+actividad,263000,Fabricación de equipos de comunicaciones y transmisores de radio y televisión,C,263,
+grupo,264,"Fabricación de receptores de radio y televisión, aparatos de grabación y reproducción de sonido y video, y productos conexos",C,,
+actividad,264000,"Fabricación de receptores de radio y televisión, aparatos de grabación y reproducción de sonido y video, y productos conexos",C,264,
+grupo,265,"Fabricación de aparatos e instrumentos para medir, verificar, ensayar, navegar y otros fines, excepto instrumentos de óptica",C,,
+actividad,265101,"Fabricación de instrumentos y aparatos para medir, verificar, ensayar, navegar y otros fines, excepto el equipo de control de procesos industriales",C,265,
+actividad,265102,Fabricación de equipo de control de procesos industriales,C,265,
+actividad,265200,Fabricación de relojes,C,265,
+grupo,266,Fabricación de equipo médico y quirúrgico y de aparatos ortopédicos,C,,
+actividad,266010,Fabricación de equipo médico y quirúrgico y de aparatos ortopédicos principalmente electrónicos y/o eléctricos,C,266,"(Incluye equipos de laboratorio, esterilizadores, paneles para observación de radiografías, tornos, etc.)"
+actividad,266090,Fabricación de equipo médico y quirúrgico y de aparatos ortopédicos n.c.p.,C,266,"(Incluye prótesis, aparatos ortopédicos, materiales para fracturas, etc.)"
+grupo,267,Fabricación de instrumentos de óptica y equipo fotográfico,C,,
+actividad,267001,Fabricación de equipamiento e instrumentos ópticos y sus accesorios,C,267,
+actividad,267002,"Fabricación de aparatos y accesorios para fotografía excepto películas, placas y papeles sensibles",C,267,
+grupo,268,Fabricación de soportes ópticos y magnéticos,C,,
+actividad,268000,Fabricación de soportes ópticos y magnéticos,C,268,"(Incluye CD, disquetes, cintas magnéticas, tarjetas magnetizadas, etc.)"
+grupo,271,"Fabricación de motores, generadores y transformadores eléctricos y aparatos de distribución y control de la energía eléctrica",C,,
+actividad,271010,"Fabricación de motores, generadores y transformadores eléctricos",C,271,
+actividad,271020,Fabricación de aparatos de distribución y control de la energía eléctrica,C,271,
+grupo,272,"Fabricación de acumuladores, pilas y baterías primarias",C,,
+actividad,272000,"Fabricación de acumuladores, pilas y baterías primarias",C,272,
+grupo,273,Fabricación de hilos y cables aislados,C,,
+actividad,273110,Fabricación de cables de fibra óptica,C,273,
+actividad,273190,Fabricación de hilos y cables aislados n.c.p.,C,273,
+grupo,274,Fabricación de lámparas eléctricas y equipo de iluminación,C,,
+actividad,274000,Fabricación de lámparas eléctricas y equipo de iluminación,C,274,
+grupo,275,Fabricación de aparatos de uso doméstico n.c.p.,C,,
+actividad,275010,"Fabricación de cocinas, calefones, estufas y calefactores no eléctricos",C,275,
+actividad,275020,"Fabricación de heladeras, ""freezers"", lavarropas y secarropas",C,275,
+actividad,275091,"Fabricación de ventiladores, extractores de aire, aspiradoras y similares",C,275,
+actividad,275092,"Fabricación de planchas, calefactores, hornos eléctricos, tostadoras y otros aparatos generadores de calor",C,275,
+actividad,275099,Fabricación de aparatos de uso doméstico n.c.p.,C,275,"(Incluye enceradoras, pulidoras, batidoras, licuadoras y similares)"
+grupo,279,Fabricación de equipo eléctrico n.c.p.,C,,
+actividad,279000,Fabricación de equipo eléctrico n.c.p.,C,279,
+grupo,281,Fabricación de maquinaria y equipo de uso general,C,,
+actividad,281100,"Fabricación de motores y turbinas, excepto motores para aeronaves, vehículos automotores y motocicletas",C,281,
+actividad,281201,Fabricación de bombas,C,281,
+actividad,281301,Fabricación de compresores; grifos y válvulas,C,281,
+actividad,281400,Fabricación de cojinetes; engranajes; trenes de engranaje y piezas de transmisión,C,281,
+actividad,281500,Fabricación de hornos; hogares y quemadores,C,281,
+actividad,281600,Fabricación de maquinaria y equipo de elevación y manipulación,C,281,"(Incluye la fabricación de ascensores, escaleras mecánicas, montacargas, etc.)"
+actividad,281700,"Fabricación de maquinaria y equipo de oficina, excepto equipo informático",C,281,
+actividad,281900,Fabricación de maquinaria y equipo de uso general n.c.p.,C,281,"(Incluye la fabricación de equipos de aire acondicionado, matafuegos, etc.)"
+grupo,282,Fabricación de maquinaria y equipo de uso especial,C,,
+actividad,282110,Fabricación de tractores,C,282,
+actividad,282120,Fabricación de maquinaria y equipo de uso agropecuario y forestal,C,282,
+actividad,282130,Fabricación de implementos de uso agropecuario,C,282,
+actividad,282200,Fabricación de máquinas herramienta,C,282,
+actividad,282300,Fabricación de maquinaria metalúrgica,C,282,
+actividad,282400,Fabricación de maquinaria para la explotación de minas y canteras y para obras de construcción,C,282,"(Incluye la fabricación de máquinas y equipos viales, equipos para la extracción de petróleo y gas, etc.)"
+actividad,282500,"Fabricación de maquinaria para la elaboración de alimentos, bebidas y tabaco",C,282,
+actividad,282600,"Fabricación de maquinaria para la elaboración de productos textiles, prendas de vestir y cueros",C,282,
+actividad,282901,Fabricación de maquinaria para la industria del papel y las artes gráficas,C,282,
+actividad,282909,Fabricación de maquinaria y equipo de uso especial n.c.p.,C,282,
+grupo,291,Fabricación de vehículos automotores,C,,
+actividad,291000,Fabricación de vehículos automotores,C,291,(Incluye la fabricación de motores para automotores)
+grupo,292,Fabricación de carrocerías para vehículos automotores; fabricación de remolques y semirremolques,C,,
+actividad,292000,Fabricación de carrocerías para vehículos automotores; fabricación de remolques y semirremolques,C,292,
+grupo,293,"Fabricación de partes, piezas y accesorios para vehículos automotores y sus motores",C,,
+actividad,293011,Rectificación de motores,C,293,
+actividad,293090,"Fabricación de partes, piezas y accesorios para vehículos automotores y sus motores n.c.p.",C,293,
+grupo,301,Construcción y reparación de buques y embarcaciones,C,,
+actividad,301100,Construcción y reparación de buques,C,301,(Incluye construcción de estructuras flotantes)
+actividad,301200,Construcción y reparación de embarcaciones de recreo y deporte,C,301,
+grupo,302,Fabricación y reparación de locomotoras y de material rodante para transporte ferroviario,C,,
+actividad,302000,Fabricación y reparación de locomotoras y de material rodante para transporte ferroviario,C,302,
+grupo,303,Fabricación y reparación de aeronaves,C,,
+actividad,303000,Fabricación y reparación de aeronaves,C,303,
+grupo,309,Fabricación de equipo de transporte n.c.p.,C,,
+actividad,309100,Fabricación de motocicletas,C,309,
+actividad,309200,Fabricación de bicicletas y de sillones de ruedas ortopédicos,C,309,
+actividad,309900,Fabricación de equipo de transporte n.c.p.,C,309,
+grupo,310,Fabricación de muebles y colchones,C,,
+actividad,310010,"Fabricación de muebles y partes de muebles, principalmente de madera",C,310,
+actividad,310020,"Fabricación de muebles y partes de muebles, excepto los que son principalmente de madera (metal, plástico, etc.)",C,310,
+actividad,310030,Fabricación de somieres y colchones,C,310,
+grupo,321,"Fabricación de joyas, ""bijouterie"" y artículos conexos",C,,
+actividad,321011,Fabricación de joyas finas y artículos conexos,C,321,
+actividad,321012,Fabricación de objetos de platería,C,321,
+actividad,321020,"Fabricación de ""bijouterie""",C,321,( I n c l u y e l a f a b r i c a c i ó n de joyas de fantasía y accesorios similares)
+grupo,322,Fabricación de instrumentos de música,C,,
+actividad,322001,Fabricación de instrumentos de música,C,322,
+grupo,323,Fabricación de artículos de deporte,C,,
+actividad,323001,Fabricación de artículos de deporte,C,323,"(Incluye equipos de deporte para gimnasia y campos de juegos, equipos de pesca y ""camping"", etc., excepto indumentaria deportiva: 141040)"
+grupo,324,Fabricación de juegos y juguetes,C,,
+actividad,324000,Fabricación de juegos y juguetes,C,324,
+grupo,329,Industrias manufactureras n.c.p.,C,,
+actividad,329010,"Fabricación de lápices, lapiceras, bolígrafos, sellos y artículos similares para oficinas y artistas",C,329,
+actividad,329020,"Fabricación de escobas, cepillos y pinceles",C,329,
+actividad,329030,"Fabricación de carteles, señales e indicadores -eléctricos o no-",C,329,
+actividad,329040,"Fabricación de equipo de protección y seguridad, excepto calzado",C,329,
+actividad,329090,Industrias manufactureras n.c.p.,C,329,"(Incluye fabricación de paraguas, termos, pelucas, etc.)"
+grupo,331,Reparación y mantenimiento de máquinas y equipo,C,,
+actividad,331101,"Reparación y mantenimiento de productos de metal, excepto maquinaria y equipo",C,331,
+actividad,331210,Reparación y mantenimiento de maquinaria de uso general,C,331,
+actividad,331220,Reparación y mantenimiento de maquinaria y equipo de uso agropecuario y forestal,C,331,
+actividad,331290,Reparación y mantenimiento de maquinaria de uso especial n.c.p.,C,331,
+actividad,331301,"Reparación y mantenimiento de instrumentos médicos, ópticos y de precisión; equipo fotográfico, aparatos para medir, ensayar o navegar; relojes, excepto para uso personal o doméstico",C,331,
+actividad,331400,Reparación y mantenimiento de maquinaria y aparatos eléctricos,C,331,
+actividad,331900,Reparación y mantenimiento de máquinas y equipo n.c.p.,C,331,
+grupo,332,Instalación de maquinaria y equipos industriales,C,,
+actividad,332000,Instalación de maquinaria y equipos industriales,C,332,
+seccion,D,"SUMINISTRO DE ELECTRICIDAD, GAS, VAPOR Y AIRE ACONDICIONADO",,,
+grupo,351,"Generación, transporte y distribución de energía eléctrica",D,,
+actividad,351110,Generación de energía térmica convencional,D,351,"(Incluye la producción de energía eléctrica mediante máquinas turbo-gas, turbo vapor, ciclo combinado y turbo diesel)"
+actividad,351120,Generación de energía térmica nuclear,D,351,(Incluye la producción de energía eléctrica mediante combustible nuclear)
+actividad,351130,Generación de energía hidráulica,D,351,(Incluye la producción de energía eléctrica mediante centrales de bombeo)
+actividad,351190,Generación de energía n.c.p.,D,351,"(Incluye la producción de energía eléctrica mediante fuentes de energía solar, biomasa, eólica, geotérmica, mareomotriz, etc.)"
+actividad,351201,Transporte de energía eléctrica,D,351,
+actividad,351310,Comercio mayorista de energía eléctrica,D,351,
+actividad,351320,Distribución de energía eléctrica,D,351,
+grupo,352,Fabricación y distribución de gas y de combustibles gaseosos por tuberías,D,,
+actividad,352010,Fabricación de gas y procesamiento de gas natural,D,352,
+actividad,352020,Distribución de combustibles gaseosos por tuberías,D,352,(No incluye el transporte por gasoductos)
+grupo,353,Suministro de vapor y aire acondicionado,D,,
+actividad,353001,Suministro de vapor y aire acondicionado E SUMINISTRO DE AGUA; CLOACAS; GESTIÓN DE RESIDUOS Y RECUPERACIÓN DE MATERIALES Y SANEAMIENTO PUBLICO,D,353,
+grupo,360,"Captación, depuración y distribución de agua",D,,
+actividad,360010,"Captación, depuración y distribución de agua de fuentes subterráneas",D,360,
+actividad,360020,"Captación, depuración y distribución de agua de fuentes superficiales",D,360,
+grupo,370,"Servicios de depuración de aguas residuales, alcantarillado y cloacas",D,,
+actividad,370000,"Servicios de depuración de aguas residuales, alcantarillado y cloacas",D,370,
+grupo,381,"Recolección, transporte, tratamiento y disposición final de residuos",D,,
+actividad,381100,"Recolección, transporte, tratamiento y disposición final de residuos no peligrosos",D,381,
+actividad,381200,"Recolección, transporte, tratamiento y disposición final de residuos peligrosos",D,381,
+grupo,382,Recuperación de materiales y deshechos,D,,
+actividad,382010,Recuperación de materiales y desechos metálicos,D,382,
+actividad,382020,Recuperación de materiales y desechos no metálicos,D,382,
+grupo,390,Descontaminación y otros servicios de gestión de residuos,D,,
+actividad,390000,Descontaminación y otros servicios de gestión de residuos,D,390,
+seccion,F,CONSTRUCCIÓN,,,
+grupo,410,Construcción de edificios y sus partes,F,,
+actividad,410011,"Construcción, reforma y reparación de edificios residenciales",F,410,"(Incluye la construcción, reforma y reparación de viviendas unifamiliares y multifamiliares; bungaloes, cabañas, casas de campo, departamentos, albergues para ancianos, niños, estudiantes, etc.)"
+actividad,410021,"Construcción, reforma y reparación de edificios no residenciales",F,410,"(Incluye construcción, reforma y reparación de restaurantes, bares, campamentos, bancos, oficinas, galerías comerciales, estaciones de servicio, edificios para tráfico y comunicaciones, garajes, edificios industriales y depósitos, escuelas, etc.)"
+grupo,421,"Construcción, reforma y reparación de obras de infraestructura para el transporte",F,,
+actividad,421000,"Construcción, reforma y reparación de obras de infraestructura para el transporte",F,421,"(Incluye la construcción, reforma y reparación de calles, autopistas, carreteras, puentes, túneles, vías férreas y pistas de aterrizaje, la señalización mediante pintura, etc.)"
+grupo,422,Construcción de proyectos de servicios públicos,F,,
+actividad,422100,Perforación de pozos de agua,F,422,
+actividad,422200,"Construcción, reforma y reparación de redes distribución de electricidad, gas, agua, telecomunicaciones y de otros servicios públicos",F,422,
+grupo,429,Obras de ingeniería civil n.c.p.,F,,
+actividad,429010,"Construcción, reforma y reparación de obras hidráulicas",F,429,"(Incluye obras fluviales y canales, acueductos, diques, etc.)"
+actividad,429090,Construcción de obras de ingeniería civil n.c.p.,F,429,"(Incluye los trabajos generales de construcción para la minería y la industria, de centrales eléctricas y nucleares, excavaciones de sepulturas, etc.)"
+grupo,431,"Demolición, movimiento y preparación de terrenos para obras",F,,
+actividad,431100,Demolición y voladura de edificios y de sus partes,F,431,"(Incluye los trabajos de limpieza de escombros asociada a la demolición, los derribos y demolición de edificios y obras de ingeniería civil,.los trabajos de voladura y remoción de rocas)"
+actividad,431210,Movimiento de suelos y preparación de terrenos para obras,F,431,"(Incluye el drenaje, excavación de zanjas para construcciones diversas, el despeje de capas superficiales no contaminadas, movimientos de tierras para hacer terraplenes o desmontes previos a la construcción de vías, carreteras, autopistas, FFCC, etc.)"
+actividad,431220,"Perforación y sondeo, excepto perforación de pozos de petróleo, de gas, de minas e hidráulicos y prospección de yacimientos de petróleo",F,431,"(Incluye los trabajos de perforación, sondeo y muestreo con fines de construcción o para estudios geofísicos, geológicos u otros similares, las perforaciones horizontales para el paso de cables o cañerías de drenaje, etc.) | (No incluye los servicios de perforación relacionados con la extracción de petróleo y gas, actividad 091000, ni los trabajos de perforación de pozos hidráulicos, actividad 422100)"
+grupo,432,Instalaciones para edificios y obras de ingeniería civil,F,,
+actividad,432110,"Instalación de sistemas de iluminación, control y señalización eléctrica para el transporte",F,432,
+actividad,432190,"Instalación, ejecución y mantenimiento de instalaciones eléctricas, electromecánicas y electrónicas n.c.p.",F,432,"(Incluye la instalación de antenas, pararrayos, sistemas de alarmas contra incendios y robos, sistemas de telecomunicación, etc.)"
+actividad,432200,"Instalaciones de gas, agua, sanitarios y de climatización, con sus artefactos conexos",F,432,"(Incluye la instalación de compactadores, calderas, sistemas de calefacción central, etc.)"
+actividad,432910,"Instalaciones de ascensores, montacargas y escaleras mecánicas",F,432,
+actividad,432920,"Aislamiento térmico, acústico, hídrico y antivibratorio",F,432,
+actividad,432990,Instalaciones para edificios y obras de ingeniería civil n.c.p.,F,432,(Incluye instalación de puertas automáticas o giratorias)
+grupo,433,Terminación de edificios,F,,
+actividad,433010,"Instalaciones de carpintería, herrería de obra y artística",F,433,"(Incluye instalación de puertas y ventanas, carpintería metálica y no metálica, etc.)"
+actividad,433020,Terminación y revestimiento de paredes y pisos,F,433,"(Incluye yesería, salpicré, el pulido de pisos y la colocación de revestimientos de cerámicas, de piedra tallada, de suelos flexibles, parqué, baldosas, empapelados, etc.)"
+actividad,433030,Colocación de cristales en obra,F,433,"(Incluye la instalación y revestimiento de vidrio, espejos y otros artículos de vidrio, etc.)"
+actividad,433040,Pintura y trabajos de decoración,F,433,
+actividad,433090,Terminación de edificios n.c.p.,F,433,"(Incluye trabajos de ornamentación, limpieza exterior de edificios recién construídos, etc.)"
+grupo,439,Alquiler de equipo de construcción o demolición dotado de operarios y actividades especializadas de construcción n.c.p.,F,,
+actividad,439100,Alquiler de equipo de construcción o demolición dotado de operarios,F,439,
+actividad,439910,"Hincado de pilotes, cimentación y otros trabajos de hormigón armado",F,439,
+actividad,439990,Actividades especializadas de construcción n.c.p.,F,439,"(Incluye el alquiler, montaje y desmantelamiento de andamios, la construcción de chimeneas y hornos industriales, el acorazamiento de cajas fuertes y cámaras frigoríficas, el armado e instalación de compuertas para diques, etc.)"
+grupo,451,"Venta de vehículos automotores, excepto motocicletas",F,,
+actividad,451110,"Venta de autos, camionetas y utilitarios nuevos",F,451,"(Incluye taxis, jeeps, 4x4 y vehículos similares)"
+actividad,451190,Venta de vehículos automotores nuevos n.c.p.,F,451,"(Incluye casas rodantes, trailers, camiones, remolques, ambulancias, ómnibus, microbuses y similares, cabezas tractoras, etc.)"
+actividad,451210,"Venta de autos, camionetas y utilitarios, usados",F,451,"(Incluye taxis, jeeps, 4x4 y vehículos similares)"
+actividad,451290,Venta de vehículos automotores usados n.c.p.,F,451,"(Incluye, casas rodantes, trailers, camiones, remolques, ambulancias, ómnibus, microbuses y similares, cabezas tractoras, etc.)"
+grupo,452,"Mantenimiento y reparación de vehículos automotores, excepto motocicletas",F,,
+actividad,452101,Lavado automático y manual de vehículos automotores,F,452,
+actividad,452210,Reparación de cámaras y cubiertas,F,452,(Incluye reparación de llantas)
+actividad,452220,"Reparación de amortiguadores, alineación de dirección y balanceo de ruedas",F,452,
+actividad,452300,"Instalación y reparación de parabrisas, lunetas y ventanillas, cerraduras no eléctricas y grabado de cristales",F,452,"(Incluye instalación y reparación de aletas, burletes y colisas)"
+actividad,452401,"Reparaciones eléctricas del tablero e instrumental; reparación y recarga de baterías; instalación de alarmas, radios, sistemas de climatización",F,452,
+actividad,452500,Tapizado y retapizado de automotores,F,452,
+actividad,452600,Reparación y pintura de carrocerías; colocación y reparación de guardabarros y protecciones exteriores,F,452,
+actividad,452700,Instalación y reparación de caños de escape y radiadores,F,452,
+actividad,452800,Mantenimiento y reparación de frenos y embragues,F,452,
+actividad,452910,Instalación y reparación de equipos de GNC,F,452,
+actividad,452990,Mantenimiento y reparación del motor n.c.p.; mecánica integral,F,452,(Incluye auxilio y servicios de grúa para automotores)
+grupo,453,"Venta de partes, piezas y accesorios de vehículos automotores",F,,
+actividad,453100,"Venta al por mayor de partes, piezas y accesorios de vehículos automotores",F,453,
+actividad,453210,Venta al por menor de cámaras y cubiertas,F,453,
+actividad,453220,Venta al por menor de baterías,F,453,
+actividad,453291,"Venta al por menor de partes, piezas y accesorios nuevos n.c.p.",F,453,
+actividad,453292,"Venta al por menor de partes, piezas y accesorios usados n.c.p.",F,453,
+grupo,454,"Venta, mantenimiento y reparación de motocicletas y de sus partes, piezas y accesorios",F,,
+actividad,454010,"Venta de motocicletas y de sus partes, piezas y accesorios",F,454,
+actividad,454020,Mantenimiento y reparación de motocicletas,F,454,
+grupo,461,Venta al por mayor en comisión o consignación,F,,
+actividad,461011,"Venta al por mayor en comisión o consignación de cereales (incluye arroz), oleaginosas y forrajeras excepto semillas",F,461,
+actividad,461012,Venta al por mayor en comisión o consignación de semillas,F,461,
+actividad,461013,Venta al por mayor en comisión o consignación de frutas,F,461,(Incluye acopiadores y receptoras)
+actividad,461014,"Acopio y acondicionamiento en comisión o consignación de cereales (incluye arroz), oleaginosas y forrajeras excepto semillas",F,461,
+actividad,461019,Venta al por mayor en comisión o consignación de productos agrícolas n.c.p.,F,461,
+actividad,461021,Venta al por mayor en comisión o consignación de ganado bovino en pie,F,461,(Incluye consignatarios de hacienda y ferieros)
+actividad,461022,Venta al por mayor en comisión o consignación de ganado en pie excepto bovino,F,461,
+actividad,461029,Venta al por mayor en comisión o consignación de productos pecuarios n.c.p.,F,461,
+actividad,461031,Operaciones de intermediación de carne - consignatario directo -,F,461,
+actividad,461032,Operaciones de intermediación de carne excepto consignatario directo,F,461,"(Incluye matarifes abastecedores de carne, etc.)"
+actividad,461039,"Venta al por mayor en comisión o consignación de alimentos, bebidas y tabaco n.c.p.",F,461,
+actividad,461040,Venta al por mayor en comisión o consignación de combustibles,F,461,(No incluye electricidad)
+actividad,461091,"Venta al por mayor en comisión o consignación de productos textiles, prendas de vestir, calzado excepto el ortopédico, artículos de marroquinería, paraguas y similares y productos de cuero n.c.p.",F,461,
+actividad,461092,Venta al por mayor en comisión o consignación de madera y materiales para la construcción,F,461,
+actividad,461093,"Venta al por mayor en comisión o consignación de minerales, metales y productos químicos industriales",F,461,
+actividad,461094,"Venta al por mayor en comisión o consignación de maquinaria, equipo profesional industrial y comercial, embarcaciones y aeronaves",F,461,
+actividad,461095,"Venta al por mayor en comisión o consignación de papel, cartón, libros, revistas, diarios, materiales de embalaje y artículos de librería",F,461,
+actividad,461099,Venta al por mayor en comisión o consignación de mercaderías n.c.p.,F,461,
+grupo,462,Venta al por mayor de materias primas agropecuarias y de animales vivos,F,,
+actividad,462110,Acopio de algodón,F,462,
+actividad,462120,Venta al por mayor de semillas y granos para forrajes,F,462,
+actividad,462131,"Venta al por mayor de cereales (incluye arroz), oleaginosas y forrajeras excepto semillas",F,462,
+actividad,462132,"Acopio y acondicionamiento de cereales y semillas, excepto de algodón y semillas y granos para forrajes",F,462,
+actividad,462190,Venta al por mayor de materias primas agrícolas y de la silvicultura n.c.p.,F,462,"(Incluye el acopio y venta al por mayor de materiles, desperdicios, subproductos agrícola usados como alimentos para animales)"
+actividad,462201,"Venta al por mayor de lanas, cueros en bruto y productos afines",F,462,
+actividad,462209,Venta al por mayor de materias primas pecuarias n.c.p. incluso animales vivos,F,462,(Incluye pieles y cueros en bruto)
+grupo,463,"Venta al por mayor de alimentos, bebidas y tabaco",F,,
+actividad,463111,Venta al por mayor de productos lácteos,F,463,
+actividad,463112,Venta al por mayor de fiambres y quesos,F,463,
+actividad,463121,Venta al por mayor de carnes rojas y derivados,F,463,(Incluye abastecedores y distribuidores de carne)
+actividad,463129,"Venta al por mayor de aves, huevos y productos de granja y de la caza n.c.p.",F,463,"(Incluye la venta al por mayor de carne de ave fresca, congelada o refrigerada)"
+actividad,463130,Venta al por mayor de pescado,F,463,
+actividad,463140,"Venta al por mayor y empaque de frutas, de legumbres y hortalizas frescas",F,463,
+actividad,463151,"Venta al por mayor de pan, productos de confitería y pastas frescas",F,463,
+actividad,463152,Venta al por mayor de azúcar,F,463,
+actividad,463153,Venta al por mayor de aceites y grasas,F,463,
+actividad,463154,"Venta al por mayor de café, té, yerba mate y otras infusiones y especias y condimentos",F,463,(Incluye la venta de sal)
+actividad,463159,Venta al por mayor de productos y subproductos de molinería n.c.p.,F,463,
+actividad,463160,"Venta al por mayor de chocolates, golosinas y productos para kioscos y polirrubros n.c.p., excepto cigarrillos",F,463,
+actividad,463170,Venta al por mayor de alimentos balanceados para animales,F,463,
+actividad,463180,Venta al por mayor en supermercados mayoristas de alimentos,F,463,
+actividad,463191,"Venta al por mayor de frutas, legumbres y cereales secos y en conserva",F,463,
+actividad,463199,Venta al por mayor de productos alimenticios n.c.p.,F,463,"(Incluye la venta de miel y derivados, productos congelados, etc.)"
+actividad,463211,Venta al por mayor de vino,F,463,
+actividad,463212,Venta al por mayor de bebidas espiritosas,F,463,
+actividad,463219,Venta al por mayor de bebidas alcohólicas n.c.p.,F,463,"(Incluye la venta de aperitivos con alcohol, cerveza, sidra, etc.)"
+actividad,463220,Venta al por mayor de bebidas no alcohólicas,F,463,"(Incluye la venta de aguas, sodas, bebidas refrescantes, jarabes, extractos, concentrados, gaseosas, jugos, etc.)"
+actividad,463300,Venta al por mayor de cigarrillos y productos de tabaco,F,463,
+grupo,464,Venta al por mayor de artículos de uso doméstico y/o personal,F,,
+actividad,464111,Venta al por mayor de tejidos (telas),F,464,
+actividad,464112,Venta al por mayor de artículos de mercería,F,464,"(Incluye la venta de puntillas, galones, hombreras, agujas, botones, etc.)"
+actividad,464113,"Venta al por mayor de mantelería, ropa de cama y artículos textiles para el hogar",F,464,
+actividad,464114,Venta al por mayor de tapices y alfombras de materiales textiles,F,464,
+actividad,464119,Venta al por mayor de productos textiles n.c.p.,F,464,
+actividad,464121,Venta al por mayor de prendas de vestir de cuero,F,464,
+actividad,464122,Venta al por mayor de medias y prendas de punto,F,464,
+actividad,464129,"Venta al por mayor de prendas y accesorios de vestir n.c.p., excepto uniformes y ropa de trabajo",F,464,
+actividad,464130,Venta al por mayor de calzado excepto el ortopédico,F,464,"(Incluye venta de calzado de cuero, tela, plástico, goma, etc.)"
+actividad,464141,Venta al por mayor de pieles y cueros curtidos y salados,F,464,
+actividad,464142,Venta al por mayor de suelas y afines,F,464,"(Incluye talabarterías, artículos regionales de cuero, almacenes de suelas, etc.)"
+actividad,464149,"Venta al por mayor de artículos de marroquinería, paraguas y productos similares n.c.p.",F,464,
+actividad,464150,Venta al por mayor de uniformes y ropa de trabajo,F,464,
+actividad,464211,Venta al por mayor de libros y publicaciones,F,464,
+actividad,464212,Venta al por mayor de diarios y revistas,F,464,
+actividad,464221,Venta al por mayor de papel y productos de papel y cartón excepto envases,F,464,
+actividad,464222,Venta al por mayor de envases de papel y cartón,F,464,
+actividad,464223,Venta al por mayor de artículos de librería y papelería,F,464,
+actividad,464310,Venta al por mayor de productos farmacéuticos,F,464,"(Incluye venta de medicamentos y kits de diagnóstico como test de embarazo, hemoglucotest, vacunas, etc.)"
+actividad,464320,"Venta al por mayor de productos cosméticos, de tocador y de perfumería",F,464,(Incluye venta de artículos para peluquería excepto equipamiento)
+actividad,464330,Venta al por mayor de instrumental médico y odontológico y artículos ortopédicos,F,464,"(Incluye venta de vaporizadores, nebulizadores, masajeadores, termómetros, prótesis, muletas, plantillas, calzado ortopédico y otros artículos similares de uso personal o doméstico)"
+actividad,464340,Venta al por mayor de productos veterinarios,F,464,
+actividad,464410,Venta al por mayor de artículos de óptica y de fotografía,F,464,"(Incluye venta de lentes de contacto, líquidos oftalmológicos, armazones, cristales ópticos, películas fotográficas, cámaras y accesorios para fotografía, etc.)"
+actividad,464420,"Venta al por mayor de artículos de relojería, joyería y fantasías",F,464,
+actividad,464501,Venta al por mayor de electrodomésticos y artefactos para el hogar excepto equipos de audio y video,F,464,
+actividad,464502,"Venta al por mayor de equipos de audio, video y televisión",F,464,
+actividad,464610,Venta al por mayor de muebles excepto de oficina; artículos de mimbre y corcho; colchones y somieres,F,464,
+actividad,464620,Venta al por mayor de artículos de iluminación,F,464,
+actividad,464631,Venta al por mayor de artículos de vidrio,F,464,
+actividad,464632,Venta al por mayor de artículos de bazar y menaje excepto de vidrio,F,464,
+actividad,464910,Venta al por mayor de CD's y DVD's de audio y video grabados.,F,464,
+actividad,464920,Venta al por mayor de materiales y productos de limpieza,F,464,
+actividad,464930,Venta al por mayor de juguetes,F,464,(Incluye artículos de cotillón)
+actividad,464940,Venta al por mayor de bicicletas y rodados similares,F,464,"(Incluye cochecitos y sillas de paseo para bebés, andadores, triciclos, etc.)"
+actividad,464950,Venta al por mayor de artículos de esparcimiento y deportes,F,464,"(Incluye embarcaciones deportivas, armas y municiones, equipos de pesca, piletas de natación de lona o plástico, etc.)"
+actividad,464991,Venta al por mayor de flores y plantas naturales y artificiales,F,464,
+actividad,464999,Venta al por mayor de artículos de uso doméstico o personal n.c.p,F,464,"(Incluye artículos de platería excepto los incluidos en talabartería, cuadros y marcos que no sean obra de arte o de colección, sahumerios y artículos de santería, parrillas y hogares, etc.)"
+grupo,465,"Venta al por mayor de máquinas, equipo y materiales conexos",F,,
+actividad,465100,"Venta al por mayor de equipos, periféricos, accesorios y programas informáticos",F,465,
+actividad,465210,Venta al por mayor de equipos de telefonía y comunicaciones,F,465,
+actividad,465220,Venta al por mayor de componentes electrónicos,F,465,
+actividad,465310,"Venta al por mayor de máquinas, equipos e implementos de uso en los sectores agropecuario, jardinería, silvicultura, pesca y caza",F,465,"(Incluye venta de tractores, cosechadoras, enfardadoras, remolques de carga y descarga automática, motosierras, cortadoras de césped autopropulsadas, etc.)"
+actividad,465320,"Venta al por mayor de máquinas, equipos e implementos de uso en la elaboración de alimentos, bebidas y tabaco",F,465,"(Incluye máquinas para moler, picar y cocer alimentos, fabricadora de pastas, bateas, enfriadoras y envasadoras de bebidas, etc.)"
+actividad,465330,"Venta al por mayor de máquinas, equipos e implementos de uso en la fabricación de textiles, prendas y accesorios de vestir, calzado, artículos de cuero y marroquinería",F,465,"(Incluye venta de máquinas de coser, de cortar tejidos, de tejer, extender telas, robots de corte y otros equipos para la industria textil y confeccionista, etc.)"
+actividad,465340,"Venta al por mayor de máquinas, equipos e implementos de uso en imprentas, artes gráficas y actividades conexas",F,465,"(Incluye venta de máquinas fotocopiadoras - excepto las de uso personal-, copiadoras de planos, máquinas para imprimir, guillotinar, troquelar, encuadernar, etc.)"
+actividad,465350,"Venta al por mayor de máquinas, equipos e implementos de uso médico y paramédico",F,465,"(Incluye venta de equipos de diagnóstico y tratamiento, camillas, cajas de cirugía, jeringas y otros implementos de material descartable, etc.)"
+actividad,465360,"Venta al por mayor de máquinas, equipos e implementos de uso en la industria del plástico y del caucho",F,465,"(Incluye sopladora de envases, laminadora de plásticos, máquinas extrusoras y moldeadoras, etc.)"
+actividad,465390,"Venta al por mayor de máquinas, equipos e implementos de uso especial n.c.p.",F,465,"(Incluye motoniveladoras, excavadoras, palas mecánicas, perforadoras-percutoras, etc.)"
+actividad,465400,Venta al por mayor de máquinas - herramienta de uso general,F,465,
+actividad,465500,"Venta al por mayor de vehículos, equipos y máquinas para el transporte ferroviario, aéreo y de navegación",F,465,
+actividad,465610,Venta al por mayor de muebles e instalaciones para oficinas,F,465,
+actividad,465690,"Venta al por mayor de muebles e instalaciones para la industria, el comercio y los servicios n.c.p.",F,465,
+actividad,465910,Venta al por mayor de máquinas y equipo de control y seguridad,F,465,
+actividad,465920,"Venta al por mayor de maquinaria y equipo de oficina, excepto equipo informático",F,465,
+actividad,465930,Venta al por mayor de equipo profesional y científico e instrumentos de medida y de control n.c.p.,F,465,
+actividad,465990,"Venta al por mayor de máquinas, equipo y materiales conexos n.c.p.",F,465,
+grupo,466,Venta al por mayor especializada,F,,
+actividad,466110,Venta al por mayor de combustibles y lubricantes para automotores,F,466,
+actividad,466121,Fraccionamiento y distribución de gas licuado,F,466,
+actividad,466129,"Venta al por mayor de combustibles, lubricantes, leña y carbón, excepto gas licuado y combustibles y lubricantes para automotores",F,466,
+actividad,466200,Venta al por mayor de metales y minerales metalíferos,F,466,
+actividad,466310,Venta al por mayor de aberturas,F,466,"(Incluye puertas, ventanas, cortinas de enrollar, madera, aluminio, puertas corredizas, frentes de placard, etc.)"
+actividad,466320,Venta al por mayor de productos de madera excepto muebles,F,466,"(Incluye placas, varillas, parqué, machimbre, etc.)"
+actividad,466330,Venta al por mayor de artículos de ferretería y materiales eléctricos,F,466,"(Incluye la venta de clavos, cerraduras, cable coaxil. etc)"
+actividad,466340,Venta al por mayor de pinturas y productos conexos,F,466,
+actividad,466350,Venta al por mayor de cristales y espejos,F,466,
+actividad,466360,"Venta al por mayor de artículos para plomería, instalación de gas y calefacción",F,466,
+actividad,466370,"Venta al por mayor de papeles para pared, revestimiento para pisos de goma, plástico y textiles, y artículos similares para la decoración",F,466,
+actividad,466391,"Venta al por mayor de artículos de loza, cerámica y porcelana de uso en construcción",F,466,
+actividad,466399,Venta al por mayor de artículos para la construcción n.c.p.,F,466,(No incluye artículos y materiales de demolición: 466990 )
+actividad,466910,"Venta al por mayor de productos intermedios n.c.p., desperdicios y desechos textiles",F,466,
+actividad,466920,"Venta al por mayor de productos intermedios n.c.p., desperdicios y desechos de papel y cartón",F,466,
+actividad,466931,Venta al por mayor de artículos de plástico,F,466,
+actividad,466932,"Venta al por mayor de abonos, fertilizantes y plaguicidas",F,466,
+actividad,466939,"Venta al por mayor de productos intermedios, desperdicios y desechos de vidrio, caucho, goma y químicos n.c.p.",F,466,
+actividad,466940,"Venta al por mayor de productos intermedios n.c.p., desperdicios y desechos metálicos",F,466,"(Incluye chatarra, viruta de metales diversos, etc.)"
+actividad,466990,"Venta al por mayor de productos intermedios, desperdicios y desechos n.c.p.",F,466,
+grupo,469,Venta al por mayor de mercancías n.c.p.,F,,
+actividad,469010,Venta al por mayor de insumos agropecuarios diversos,F,469,
+actividad,469090,Venta al por mayor de mercancías n.c.p.,F,469,
+grupo,471,Venta al por menor en comercios no especializados,F,,
+actividad,471110,Venta al por menor en hipermercados,F,471,
+actividad,471120,Venta al por menor en supermercados,F,471,
+actividad,471130,Venta al por menor en minimercados,F,471,"(Incluye mercaditos, autoservicios y establecimientos similares que vendan carnes, verduras y demás productos alimenticios en forma conjunta)"
+actividad,471190,"Venta al por menor en kioscos, polirrubros y comercios no especializados n.c.p.",F,471,
+actividad,471900,"Venta al por menor en comercios no especializados, sin predominio de productos alimenticios y bebidas",F,471,
+grupo,472,"Venta al por menor de productos alimenticios, bebidas y tabaco en comercios especializados",F,,
+actividad,472111,Venta al por menor de productos lácteos,F,472,
+actividad,472112,Venta al por menor de fiambres y embutidos,F,472,
+actividad,472120,Venta al por menor de productos de almacén y dietética,F,472,
+actividad,472130,"Venta al por menor de carnes rojas, menudencias y chacinados frescos",F,472,
+actividad,472140,"Venta al por menor de huevos, carne de aves y productos de granja y de la caza",F,472,
+actividad,472150,Venta al por menor de pescados y productos de la pesca,F,472,
+actividad,472160,"Venta al por menor de frutas, legumbres y hortalizas frescas",F,472,
+actividad,472171,Venta al por menor de pan y productos de panadería,F,472,
+actividad,472172,"Venta al por menor de bombones, golosinas y demás productos de confitería",F,472,
+actividad,472190,"Venta al por menor de productos alimenticios n.c.p., en comercios especializados",F,472,
+actividad,472200,Venta al por menor de bebidas en comercios especializados,F,472,
+actividad,472300,Venta al por menor de tabaco en comercios especializados,F,472,
+grupo,473,Venta al por menor de combustible para vehículos automotores y motocicletas,F,,
+actividad,473000,Venta al por menor de combustible para vehículos automotores y motocicletas,F,473,(Incluye la venta al por menor de productos lubricantes y refrigerantes)
+grupo,474,"Venta al por menor de equipos, periféricos, accesorios y programas informáticos; equipos de telecomunicaciones en comercios especializados",F,,
+actividad,474010,"Venta al por menor de equipos, periféricos, accesorios y programas informáticos",F,474,
+actividad,474020,Venta al por menor de aparatos de telefonía y comunicación,F,474,"(Incluye teléfonos, celulares, fax, etc)"
+grupo,475,Venta al por menor de equipos de uso doméstico n.c.p. en comercios especializados,F,,
+actividad,475110,"Venta al por menor de hilados, tejidos y artículos de mercería",F,475,"(Incluye mercerías, sederías, comercios de venta de lanas y otros hilados, etc.)"
+actividad,475120,Venta al por menor de confecciones para el hogar,F,475,"(Incluye la venta al por menor de sábanas, toallas, mantelería, cortinas confeccionadas, colchas, cubrecamas, etc.)"
+actividad,475190,Venta al por menor de artículos textiles n.c.p. excepto prendas de vestir,F,475,"(Incluye la venta al por menor de tapices, alfombras, etc.)"
+actividad,475210,Venta al por menor de aberturas,F,475,"(Incluye puertas, ventanas, cortinas de enrollar de PVC, madera, aluminio, puertas corredizas, frentes de placards, etc.)"
+actividad,475220,"Venta al por menor de maderas y artículos de madera y corcho, excepto muebles",F,475,
+actividad,475230,Venta al por menor de artículos de ferretería y materiales eléctricos,F,475,
+actividad,475240,Venta al por menor de pinturas y productos conexos,F,475,
+actividad,475250,Venta al por menor de artículos para plomería e instalación de gas,F,475,
+actividad,475260,"Venta al por menor de cristales, espejos, mamparas y cerramientos",F,475,
+actividad,475270,"Venta al por menor de papeles para pared, revestimientos para pisos y artículos similares para la decoración",F,475,
+actividad,475290,Venta al por menor de materiales de construcción n.c.p.,F,475,
+actividad,475300,"Venta al por menor de electrodomésticos, artefactos para el hogar y equipos de audio y video",F,475,
+actividad,475410,"Venta al por menor de muebles para el hogar, artículos de mimbre y corcho",F,475,
+actividad,475420,Venta al por menor de colchones y somieres,F,475,
+actividad,475430,Venta al por menor de artículos de iluminación,F,475,
+actividad,475440,Venta al por menor de artículos de bazar y menaje,F,475,"(Incluye venta al por menor de vajilla, cubiertos, etc.)"
+actividad,475490,Venta al por menor de artículos para el hogar n.c.p.,F,475,"(Incluye perchas, marcos, cuadros, etc.)"
+grupo,476,Venta al por menor de bienes culturales y recreativos en comercios especializados,F,,
+actividad,476110,Venta al por menor de libros,F,476,
+actividad,476120,Venta al por menor de diarios y revistas,F,476,
+actividad,476130,"Venta al por menor de papel, cartón, materiales de embalaje y artículos de librería",F,476,
+actividad,476200,Venta al por menor de CD´s y DVD´s de audio y video grabados,F,476,(Incluye CD's y DVD's vírgenes)
+actividad,476310,Venta al por menor de equipos y artículos deportivos,F,476,"(Incluye la venta y reparación de bicicletas, la venta de aparatos de gimnasia y de equipos de ""camping"", etc.)"
+actividad,476320,"Venta al por menor de armas, artículos para la caza y pesca",F,476,
+actividad,476400,"Venta al por menor de juguetes, artículos de cotillón y juegos de mesa",F,476,
+grupo,477,"Venta al por menor de productos n.c.p., en comercios especializados",F,,
+actividad,477110,"Venta al por menor de ropa interior, medias, prendas para dormir y para la playa",F,477,"(Incluye corsetería, lencería, camisetas, medias excepto ortopédicas, pijamas, camisones y saltos de cama, salidas de baño, trajes de baño, etc.)"
+actividad,477120,Venta al por menor de uniformes escolares y guardapolvos,F,477,
+actividad,477130,Venta al por menor de indumentaria para bebés y niños,F,477,
+actividad,477140,Venta al por menor de indumentaria deportiva,F,477,
+actividad,477150,Venta al por menor de prendas de cuero,F,477,
+actividad,477190,Venta al por menor de prendas y accesorios de vestir n.c.p.,F,477,
+actividad,477210,Venta al por menor de artículos de talabartería y artículos regionales,F,477,"(Incluye venta de artículos regionales de cuero, plata, alpaca y similares)"
+actividad,477220,"Venta al por menor de calzado, excepto el ortopédico y el deportivo",F,477,(No incluye almacenes de suelas 464142)
+actividad,477230,Venta al por menor de calzado deportivo,F,477,
+actividad,477290,"Venta al por menor de artículos de marroquinería, paraguas y similares n.c.p.",F,477,
+actividad,477310,Venta al por menor de productos farmacéuticos y de herboristería,F,477,
+actividad,477320,"Venta al por menor de productos cosméticos, de tocador y de perfumería",F,477,
+actividad,477330,Venta al por menor de instrumental médico y odontológico y artículos ortopédicos,F,477,"(Incluye venta de vaporizadores, nebulizadores, masajeadores, termómetros, prótesis, muletas, plantillas, calzado ortopédico y otros artículos similares de uso personal o doméstico)"
+actividad,477410,Venta al por menor de artículos de óptica y fotografía,F,477,
+actividad,477420,Venta al por menor de artículos de relojería y joyería,F,477,
+actividad,477430,"Venta al por menor de ""bijouterie"" y fantasía",F,477,
+actividad,477440,"Venta al por menor de flores, plantas, semillas, abonos, fertilizantes y otros productos de vivero",F,477,
+actividad,477450,Venta al por menor de materiales y productos de limpieza,F,477,
+actividad,477460,"Venta al por menor de fuel oil, gas en garrafas, carbón y leña",F,477,(No incluye las estaciones de servicios que se clasifican en 473000)
+actividad,477470,"Venta al por menor de productos veterinarios, animales domésticos y alimento balanceado para mascotas",F,477,
+actividad,477480,Venta al por menor de obras de arte,F,477,
+actividad,477490,Venta al por menor de artículos nuevos n.c.p.,F,477,"(Incluye la venta realizada en casas de regalos, de artesanías, pelucas, de artículos religiosos -santerías-, recarga de matafuegos, etc.)"
+actividad,477810,Venta al por menor de muebles usados,F,477,
+actividad,477820,"Venta al por menor de libros, revistas y similares usados",F,477,
+actividad,477830,Venta al por menor de antigüedades,F,477,(Incluye venta de antigüedades en remates)
+actividad,477840,"Venta al por menor de oro, monedas, sellos y similares",F,477,"(Incluye la venta de monedas de colección, estampillas, etc.)"
+actividad,477890,Venta al por menor de artículos usados n.c.p. excepto automotores y motocicletas,F,477,
+grupo,478,Venta al por menor en puestos móviles y mercados,F,,
+actividad,478010,"Venta al por menor de alimentos, bebidas y tabaco en puestos móviles y mercados",F,478,
+actividad,478090,Venta al por menor de productos n.c.p. en puestos móviles y mercados,F,478,
+grupo,479,"Venta al por menor no realizada en comercios, puestos o mercados",F,,
+actividad,479101,"Venta al por menor por ""internet""",F,479,
+actividad,479109,"Venta al por menor por correo, televisión y otros medios de comunicación n.c.p.",F,479,
+actividad,479900,Venta al por menor no realizada en establecimientos n.c.p.,F,479,"(Incluye venta mediante máquinas expendedoras, vendedores ambulantes y vendedores a domicilio)"
+seccion,H,SERVICIO DE TRANSPORTE Y ALMACENAMIENTO,,,
+grupo,491,Servicio de transporte ferroviario,H,,
+actividad,491110,Servicio de transporte ferroviario urbano y suburbano de pasajeros,H,491,(Incluye el servicio de subterráneo y de premetro)
+actividad,491120,Servicio de transporte ferroviario interurbano de pasajeros,H,491,
+actividad,491200,Servicio de transporte ferroviario de cargas,H,491,
+grupo,492,Servicio de transporte automotor,H,,
+actividad,492110,Servicio de transporte automotor urbano y suburbano regular de pasajeros,H,492,
+actividad,492120,Servicios de transporte automotor de pasajeros mediante taxis y remises; alquiler de autos con chofer,H,492,(Incluye los radiotaxis)
+actividad,492130,Servicio de transporte escolar,H,492,(Incluye el servicio de transporte para colonias de vacaciones y clubes)
+actividad,492140,"Servicio de transporte automotor urbano y suburbano no regular de pasajeros de oferta libre, excepto mediante taxis y remises, alquiler de autos con chofer y transporte escolar",H,492,"(Incluye servicios urbanos especiales como charters, servicios contratados, servicios para ámbito portuario o aeroportuario, servicio de hipódromos y espectáculos deportivos y culturales)"
+actividad,492150,"Servicio de transporte automotor interurbano regular de pasajeros, excepto transporte internacional",H,492,(Incluye los llamados servicios de larga distancia)
+actividad,492160,Servicio de transporte automotor interurbano no regular de pasajeros,H,492,
+actividad,492170,Servicio de transporte automotor internacional de pasajeros,H,492,
+actividad,492180,Servicio de transporte automotor turístico de pasajeros,H,492,
+actividad,492190,Servicio de transporte automotor de pasajeros n.c.p.,H,492,
+actividad,492210,Servicios de mudanza,H,492,(Incluye servicios de guardamuebles)
+actividad,492221,Servicio de transporte automotor de cereales,H,492,
+actividad,492229,Servicio de transporte automotor de mercaderías a granel n.c.p.,H,492,
+actividad,492230,Servicio de transporte automotor de animales,H,492,
+actividad,492240,Servicio de transporte por camión cisterna,H,492,
+actividad,492250,Servicio de transporte automotor de mercaderías y sustancias peligrosas,H,492,
+actividad,492280,Servicio de transporte automotor urbano de carga n.c.p.,H,492,(Incluye el transporte realizado por fleteros y distribuidores dentro del égido urbano)
+actividad,492290,Servicio de transporte automotor de cargas n.c.p.,H,492,(Incluye servicios de transporte de carga refrigerada y transporte pesado)
+grupo,493,Servicio de transporte por tuberías,H,,
+actividad,493110,Servicio de transporte por oleoductos,H,493,(Incluye estaciones de bombeo y compresión)
+actividad,493120,Servicio de transporte por poliductos y fueloductos,H,493,
+actividad,493200,Servicio de transporte por gasoductos,H,493,(Incluye estaciones de bombeo y compresión)
+grupo,501,Servicio de transporte marítimo,H,,
+actividad,501100,Servicio de transporte marítimo de pasajeros,H,501,
+actividad,501200,Servicio de transporte marítimo de carga,H,501,
+grupo,502,Servicio de transporte fluvial y lacustre,H,,
+actividad,502101,Servicio de transporte fluvial y lacustre de pasajeros,H,502,
+actividad,502200,Servicio de transporte fluvial y lacustre de carga,H,502,
+grupo,511,Servicio de transporte aéreo de pasajeros,H,,
+actividad,511000,Servicio de transporte aéreo de pasajeros,H,511,
+grupo,512,Servicio de transporte aéreo de cargas,H,,
+actividad,512000,Servicio de transporte aéreo de cargas,H,512,
+grupo,521,Servicios de manipulación de cargas,H,,
+actividad,521010,Servicios de manipulación de carga en el ámbito terrestre,H,521,
+actividad,521020,Servicios de manipulación de carga en el ámbito portuario,H,521,
+actividad,521030,Servicios de manipulación de carga en el ámbito aéreo,H,521,
+grupo,522,Servicios de almacenamiento y depósito,H,,
+actividad,522010,Servicios de almacenamiento y depósito en silos,H,522,
+actividad,522020,Servicios de almacenamiento y depósito en cámaras frigoríficas,H,522,
+actividad,522091,Servicios de usuarios directos de zona franca,H,522,
+actividad,522092,Servicios de gestión de depósitos fiscales,H,522,
+actividad,522099,Servicios de almacenamiento y depósito n.c.p.,H,522,
+grupo,523,Servicios de gestión y logística para el transporte de mercaderías,H,,
+actividad,523011,Servicios de gestión aduanera realizados por despachantes de aduana,H,523,
+actividad,523019,Servicios de gestión aduanera para el transporte de mercaderías n.c.p.,H,523,
+actividad,523020,Servicios de agencias marítimas para el transporte de mercaderías,H,523,
+actividad,523031,Servicios de gestión de agentes de transporte aduanero excepto agencias marítimas,H,523,
+actividad,523032,Servicios de operadores logísticos seguros (OLS) en el ámbito aduanero,H,523,
+actividad,523039,Servicios de operadores logísticos n.c.p.,H,523,
+actividad,523090,Servicios de gestión y logística para el transporte de mercaderías n.c.p.,H,523,(Incluye las actividades de empresas empaquetadoras para comercio exterior; alquiler de contenedores; etc.)
+grupo,524,Servicios complementarios para el transporte,H,,
+actividad,524110,"Servicios de explotación de infraestructura para el transporte terrestre, peajes y otros derechos",H,524,
+actividad,524120,Servicios de playas de estacionamiento y garajes,H,524,
+actividad,524130,Servicios de estaciones terminales de ómnibus y ferroviárias,H,524,
+actividad,524190,Servicios complementarios para el transporte terrestre n.c.p.,H,524,(Incluye servicios de mantenimiento de material ferroviario)
+actividad,524210,"Servicios de explotación de infraestructura para el transporte marítimo, derechos de puerto",H,524,
+actividad,524220,Servicios de guarderías náuticas,H,524,
+actividad,524230,Servicios para la navegación,H,524,"(Incluye servicios de practicaje y pilotaje, atraque y salvamento)"
+actividad,524290,Servicios complementarios para el transporte marítimo n.c.p.,H,524,(Incluye explotación de servicios de terminales como puertos y muelles)
+actividad,524310,"Servicios de explotación de infraestructura para el transporte aéreo, derechos de aeropuerto",H,524,
+actividad,524320,Servicios de hangares y estacionamiento de aeronaves,H,524,
+actividad,524330,Servicios para la aeronavegación,H,524,"(Incluye remolque de aeronaves y actividades de control de tráfico aéreo, etc.)"
+actividad,524390,Servicios complementarios para el transporte aéreo n.c.p.,H,524,(Incluye servicios de prevención y extinción de incendios)
+grupo,530,Servicios de correos y mensajerías,H,,
+actividad,530010,Servicio de correo postal,H,530,(Incluye las actividades de correo postal sujetas a la obligación de servicio universal)
+actividad,530090,Servicios de mensajerías.,H,530,"(Incluye servicios puerta a puerta de correo y mensajería, comisionistas de encomiendas, transporte de documentos realizados por empresas no sujetas a la obligación de servicio universal)"
+seccion,I,SERVICIOS DE ALOJAMIENTO Y SERVICIOS DE COMIDA,,,
+grupo,551,"Servicios de alojamiento, excepto en ""camping""",I,,
+actividad,551010,Servicios de alojamiento por hora,I,551,
+actividad,551021,Servicios de alojamiento en pensiones,I,551,
+actividad,551022,"Servicios de alojamiento en hoteles, hosterías y residenciales similares, excepto por hora, que incluyen servicio de restaurante al público",I,551,
+actividad,551023,"Servicios de alojamiento en hoteles, hosterías y residenciales similares, excepto por hora, que no incluyen servicio de restaurante al público",I,551,
+actividad,551090,Servicios de hospedaje temporal n.c.p.,I,551,"(Incluye hospedaje en estancias, residencias para estudiantes y albergues juveniles, apartamentos turísticos, etc.)"
+grupo,552,"Servicios de alojamiento en ""camping""",I,,
+actividad,552000,"Servicios de alojamiento en ""camping""",I,552,(Incluye refugios de montaña)
+grupo,561,Servicios de expendio de comidas y bebidas,I,,
+actividad,561011,Servicios de restaurantes y cantinas sin espectáculo,I,561,
+actividad,561012,Servicios de restaurantes y cantinas con espectáculo,I,561,
+actividad,561013,"Servicios de ""fast food"" y locales de venta de comidas y bebidas al paso",I,561,"(Incluye el expendio de hamburguesas, productos lácteos excepto helados, etc.)"
+actividad,561014,Servicios de expendio de bebidas en bares,I,561,"(Incluye: bares, cervecerías, pubs, cafeterías)"
+actividad,561019,Servicios de expendio de comidas y bebidas en establecimientos con servicio de mesa y/o en mostrador n.c.p.,I,561,
+actividad,561020,Servicios de preparación de comidas para llevar,I,561,"(Incluye rotiserías, casas de empanadas, pizzerías sin consumo en el local)"
+actividad,561030,Servicio de expendio de helados,I,561,
+actividad,561040,Servicios de preparación de comidas realizadas por/para vendedores ambulantes.,I,561,
+grupo,562,Servicios de preparación de comidas para empresas y servicios de comidas n.c.p.,I,,
+actividad,562010,Servicios de preparación de comidas para empresas y eventos,I,562,"(Incluye el servicio de catering, el suministro de comidas para banquetes, bodas, fiestas y otras celebraciones, comidas para hospital, etc.)"
+actividad,562091,Servicios de cantinas con atención exclusiva a los empleados o estudiantes dentro de empresas o establecimientos educativos.,I,562,(Incluye cantinas deportivas)
+actividad,562099,Servicios de comidas n.c.p.,I,562,
+seccion,J,INFORMACIÓN Y COMUNICACIONES,,,
+grupo,581,Edición,J,,
+actividad,581100,"Edición de libros, folletos, y otras publicaciones",J,581,
+actividad,581200,Edición de directorios y listas de correos,J,581,
+actividad,581300,"Edición de periódicos, revistas y publicaciones periódicas",J,581,
+actividad,581900,Edición n.c.p.,J,581,
+grupo,591,Servicios de cinematografía,J,,
+actividad,591110,Producción de filmes y videocintas,J,591,
+actividad,591120,Postproducción de filmes y videocintas,J,591,
+actividad,591200,Distribución de filmes y videocintas,J,591,
+actividad,591300,Exhibición de filmes y videocintas,J,591,
+grupo,592,Servicios de grabación de sonido y edición de música,J,,
+actividad,592000,Servicios de grabación de sonido y edición de música,J,592,
+grupo,601,Emisión y retransmisión de radio,J,,
+actividad,601000,Emisión y retransmisión de radio,J,601,
+grupo,602,Servicios de televisión,J,,
+actividad,602100,Emisión y retransmisión de televisión abierta,J,602,
+actividad,602200,Operadores de televisión por suscripción.,J,602,
+actividad,602310,Emisión de señales de televisión por suscripción,J,602,
+actividad,602320,Producción de programas de televisión,J,602,
+actividad,602900,Servicios de televisión n.c.p,J,602,
+grupo,611,Servicios de telefonía fija,J,,
+actividad,611010,Servicios de locutorios,J,611,
+actividad,611090,"Servicios de telefonía fija, excepto locutorios",J,611,
+grupo,612,Servicios de telefonía móvil,J,,
+actividad,612000,Servicios de telefonía móvil,J,612,
+grupo,613,"Servicios de telecomunicaciones vía satélite, excepto servicios de transmisión de televisión",J,,
+actividad,613000,"Servicios de telecomunicaciones vía satélite, excepto servicios de transmisión de televisión",J,613,
+grupo,614,"Servicios de telecomunicación vía ""internet""",J,,
+actividad,614010,"Servicios de proveedores de acceso a ""internet""",J,614,
+actividad,614090,"Servicios de telecomunicación vía ""internet"" n.c.p.",J,614,
+grupo,619,Servicios de telecomunicaciones n.c.p.,J,,
+actividad,619000,Servicios de telecomunicaciones n.c.p.,J,619,(Incluye el servicio de pagers)
+grupo,620,Servicios de programación y consultoría informática y actividades conexas,J,,
+actividad,620100,Servicios de consultores en informática y suministros de programas de informática,J,620,
+actividad,620200,Servicios de consultores en equipo de informática,J,620,
+actividad,620300,Servicios de consultores en tecnología de la información,J,620,
+actividad,620900,Servicios de informática n.c.p.,J,620,
+grupo,631,"Procesamiento de datos, hospedaje y actividades conexas; portales ""web""",J,,
+actividad,631110,Procesamiento de datos,J,631,
+actividad,631120,Hospedaje de datos,J,631,
+actividad,631190,Actividades conexas al procesamiento y hospedaje de datos n.c.p.,J,631,
+actividad,631200,"Portales ""web""",J,631,
+grupo,639,Servicios de agencias de noticias y servicios de información n.c.p.,J,,
+actividad,639100,Agencias de noticias,J,639,
+actividad,639900,Servicios de información n.c.p.,J,639,
+seccion,K,INTERMEDIACIÓN FINANCIERA Y SERVICIOS DE SEGUROS,,,
+grupo,641,Intermediación monetaria,K,,
+actividad,641100,Servicios de la banca central,K,641,(Incluye las actividades del Banco Central de la República Argentina)
+actividad,641910,Servicios de la banca mayorista,K,641,
+actividad,641920,Servicios de la banca de inversión,K,641,
+actividad,641930,Servicios de la banca minorista,K,641,
+actividad,641941,Servicios de intermediación financiera realizada por las compañías financieras,K,641,
+actividad,641942,Servicios de intermediación financiera realizada por sociedades de ahorro y préstamo para la vivienda y otros inmuebles,K,641,
+actividad,641943,Servicios de intermediación financiera realizada por cajas de crédito,K,641,
+grupo,642,Servicios de sociedades de cartera,K,,
+actividad,642000,Servicios de sociedades de cartera,K,642,
+grupo,643,Fondos y sociedades de inversión y entidades financieras similares,K,,
+actividad,643001,Servicios de fideicomisos,K,643,
+actividad,643009,Fondos y sociedades de inversión y entidades financieras similares n.c.p.,K,643,
+grupo,649,Servicios financieros excepto los de la banca central y las entidades financieras,K,,
+actividad,649100,"Arrendamiento financiero, leasing",K,649,
+actividad,649210,Actividades de crédito para financiar otras actividades económicas,K,649,
+actividad,649220,Servicios de entidades de tarjeta de compra y/o crédito,K,649,
+actividad,649290,Servicios de crédito n.c.p.,K,649,"(Incluye el otorgamiento de préstamos por entidades que no reciben depósitos y que están fuera del sistema bancario y cuyo destino es financiar el consumo, la vivienda u otros bienes)"
+actividad,649910,"Servicios de agentes de mercado abierto ""puros""",K,649,(Incluye las transacciones extrabursátiles - por cuenta propia -)
+actividad,649991,"Servicios de socios inversores en sociedades regulares según Ley 19.550 - S.R.L., S.C.A, etc, excepto socios inversores en sociedades anónimas incluidos en 649999 -",K,649,"(No incluye los servicios de socios miembros que desarrollan actividades de asesoramiento, dirección y gestión empresarial de sociedades regulares según Ley 19.550: 702091 y 702092)"
+actividad,649999,Servicios de financiación y actividades financieras n.c.p.,K,649,"(Incluye actividades de inversión en acciones, títulos, la actividad de corredores de bolsa, securitización, mutuales financieras, etc.) | (No incluye actividades financieras relacionadas con el otorgamiento de créditos)"
+grupo,651,Servicios de seguros,K,,
+actividad,651110,Servicios de seguros de salud,K,651,(Incluye medicina prepaga y mutuales de salud))
+actividad,651120,Servicios de seguros de vida,K,651,"(Incluye los seguros de vida, retiro y sepelio)"
+actividad,651130,Servicios de seguros personales excepto los de salud y de vida,K,651,(Incluye los seguros para viajes)
+actividad,651210,Servicios de aseguradoras de riesgo de trabajo (ART),K,651,
+actividad,651220,Servicios de seguros patrimoniales excepto los de las aseguradoras de riesgo de trabajo (ART),K,651,
+actividad,651310,Obras Sociales,K,651,
+actividad,651320,Servicios de cajas de previsión social pertenecientes a asociaciones profesionales,K,651,
+grupo,652,Reaseguros,K,,
+actividad,652000,Reaseguros,K,652,
+grupo,653,Administración de fondos de pensiones,K,,
+actividad,653000,"Administración de fondos de pensiones, excepto la seguridad social obligatoria",K,653,
+grupo,661,"Servicios auxiliares a la actividad financiera, excepto a los servicios de seguros",K,,
+actividad,661111,Servicios de mercados y cajas de valores,K,661,
+actividad,661121,Servicios de mercados a término,K,661,
+actividad,661131,Servicios de bolsas de comercio,K,661,
+actividad,661910,Servicios bursátiles de mediación o por cuenta de terceros,K,661,(Incluye la actividad de agentes y sociedades de bolsa)
+actividad,661920,Servicios de casas y agencias de cambio,K,661,
+actividad,661930,Servicios de sociedades calificadoras de riesgos financieros,K,661,
+actividad,661991,Servicios de envio y recepción de fondos desde y hacia el exterior,K,661,
+actividad,661992,Servicios de administradoras de vales y tickets,K,661,
+actividad,661999,Servicios auxiliares a la intermediación financiera n.c.p.,K,661,(Incluye asesoría financiera)
+grupo,662,Servicios auxiliares a los servicios de seguros,K,,
+actividad,662010,Servicios de evaluación de riesgos y daños,K,662,
+actividad,662020,Servicios de productores y asesores de seguros,K,662,
+actividad,662090,Servicios auxiliares a los servicios de seguros n.c.p.,K,662,
+grupo,663,Servicios de gestión de fondos a cambio de una retribución o por contrata,K,,
+actividad,663000,Servicios de gestión de fondos a cambio de una retribución o por contrata,K,663,
+seccion,L,SERVICIOS INMOBILIARIOS,,,
+grupo,681,"Servicios inmobiliarios realizados por cuenta propia, con bienes propios o arrendados",L,,
+actividad,681010,"Servicios de alquiler y explotación de inmuebles para fiestas, convenciones y otros eventos similares",L,681,
+actividad,681020,Servicios de alquiler de consultorios médicos,L,681,
+actividad,681098,"Servicios inmobiliarios realizados por cuenta propia, con bienes urbanos propios o arrendados n.c.p.",L,681,
+actividad,681099,"Servicios inmobiliarios realizados por cuenta propia, con bienes rurales propios o arrendados n.c.p.",L,681,
+grupo,682,Servicios inmobiliarios realizados a cambio de una retribución o por contrata,L,,
+actividad,682010,Servicios de administración de consorcios de edificios,L,682,
+actividad,682091,Servicios prestados por inmobiliarias,L,682,
+actividad,682099,Servicios inmobiliarios realizados a cambio de una retribución o por contrata n.c.p.,L,682,"(Incluye compra, venta, alquiler, remate, tasación, administración de bienes, etc., realizados a cambio de una retribución o por contrata, y la actividad de administradores, martilleros, rematadores, comisionistas, etc.)"
+seccion,M,"SERVICIOS PROFESIONALES, CIENTÍFICOS Y TÉCNICOS",,,
+grupo,691,Servicios jurídicos,M,,
+actividad,691001,Servicios jurídicos,M,691,
+actividad,691002,Servicios notariales,M,691,
+grupo,692,"Servicios de contabilidad, auditoría y asesoría fiscal",M,,
+actividad,692000,"Servicios de contabilidad, auditoría y asesoría fiscal",M,692,
+grupo,702,"Servicios de asesoramiento, dirección y gestión empresarial",M,,
+actividad,702010,Servicios de gerenciamiento de empresas e instituciones de salud; servicios de auditoria y medicina legal; servicio de asesoramiento farmacéutico,M,702,
+actividad,702091,"Servicios de asesoramiento, dirección y gestión empresarial realizados por integrantes de los órganos de administración y/o fiscalización en sociedades anónimas",M,702,
+actividad,702092,"Servicios de asesoramiento, dirección y gestión empresarial realizados por integrantes de cuerpos de dirección en sociedades excepto las anónimas",M,702,
+actividad,702099,"Servicios de asesoramiento, dirección y gestión empresarial n.c.p.",M,702,
+grupo,711,Servicios de arquitectura e ingeniería y servicios técnicos n.c.p.,M,,
+actividad,711001,Servicios relacionados con la construcción.,M,711,"(Incluye los servicios prestados por ingenieros, arquitectos y técnicos)"
+actividad,711002,Servicios geológicos y de prospección,M,711,
+actividad,711003,Servicios relacionados con la electrónica y las comunicaciones,M,711,
+actividad,711009,Servicios de arquitectura e ingeniería y servicios conexos de asesoramiento técnico n.c.p.,M,711,
+grupo,712,Ensayos y análisis técnicos,M,,
+actividad,712000,Ensayos y análisis técnicos,M,712,"(Incluye inspección técnica de vehículos, laboratorios de control de calidad, servicios de peritos calígrafos, servicios de bromatología)"
+grupo,721,Investigación y desarrollo experimental en el campo de la ingeniería y de las ciencias exactas y naturales,M,,
+actividad,721010,Investigación y desarrollo experimental en el campo de la ingeniería y la tecnología,M,721,
+actividad,721020,Investigación y desarrollo experimental en el campo de las ciencias médicas,M,721,
+actividad,721030,Investigación y desarrollo experimental en el campo de las ciencias agropecuarias,M,721,
+actividad,721090,Investigación y desarrollo experimental en el campo de las ciencias exactas y naturales n.c.p.,M,721,
+grupo,722,Investigación y desarrollo experimental en el campo de las ciencias sociales y las humanidades,M,,
+actividad,722010,Investigación y desarrollo experimental en el campo de las ciencias sociales,M,722,
+actividad,722020,Investigación y desarrollo experimental en el campo de las ciencias humanas,M,722,
+grupo,731,Servicios de publicidad,M,,
+actividad,731001,Servicios de comercialización de tiempo y espacio publicitario,M,731,
+actividad,731009,Servicios de publicidad n.c.p.,M,731,
+grupo,732,"Estudio de mercado, realización de encuestas de opinión pública",M,,
+actividad,732000,"Estudio de mercado, realización de encuestas de opinión pública",M,732,
+grupo,741,Servicios de diseño especializado,M,,
+actividad,741000,Servicios de diseño especializado,M,741,"(Incluye diseño de indumentaria, diseño gráfico, actividades de decoradores, etc.)"
+grupo,742,Servicios de fotografía,M,,
+actividad,742000,Servicios de fotografía,M,742,
+grupo,749,"Actividades profesionales, científicas y técnicas n.c.p.",M,,
+actividad,749001,Servicios de traducción e interpretación,M,749,
+actividad,749002,Servicios de representación e intermediación de artistas y modelos,M,749,
+actividad,749003,Servicios de representación e intermediación de deportistas profesionales,M,749,
+actividad,749009,"Actividades profesionales, científicas y técnicas n.c.p.",M,749,
+grupo,750,Servicios veterinarios,M,,
+actividad,750000,Servicios veterinarios,M,750,
+seccion,N,ACTIVIDADES ADMINISTRATIVAS Y SERVICIOS DE APOYO,,,
+grupo,771,Alquiler de vehículos automotores y equipo de transporte sin conductor ni operarios,N,,
+actividad,771110,Alquiler de automóviles sin conductor,N,771,
+actividad,771190,"Alquiler de vehículos automotores n.c.p., sin conductor ni operarios",N,771,"(Incluye: camiones, remolques, etc.)"
+actividad,771210,"Alquiler de equipo de transporte para vía acuática, sin operarios ni tripulación",N,771,
+actividad,771220,"Alquiler de equipo de transporte para vía aérea, sin operarios ni tripulación",N,771,
+actividad,771290,Alquiler de equipo de transporte n.c.p. sin conductor ni operarios,N,771,"(Incluye: equipo ferroviario, motocicletas)"
+grupo,772,Alquiler de efectos personales y enseres domésticos,N,,
+actividad,772010,Alquiler de videos y video juegos,N,772,
+actividad,772091,Alquiler de prendas de vestir,N,772,
+actividad,772099,Alquiler de efectos personales y enseres domésticos n.c.p.,N,772,(Incluye alquiler de artículos deportivos)
+grupo,773,"Alquiler de maquinaria y equipo n.c.p., sin personal",N,,
+actividad,773010,"Alquiler de maquinaria y equipo agropecuario y forestal, sin operarios",N,773,
+actividad,773020,"Alquiler de maquinaria y equipo para la minería, sin operarios",N,773,
+actividad,773030,"Alquiler de maquinaria y equipo de construcción e ingeniería civil, sin operarios",N,773,(Incluye el alquiler de andamios sin montaje ni desmantelamiento)
+actividad,773040,"Alquiler de maquinaria y equipo de oficina, incluso computadoras",N,773,
+actividad,773090,"Alquiler de maquinaria y equipo n.c.p., sin personal",N,773,
+grupo,774,Arrendamiento y gestión de bienes intangibles no financieros,N,,
+actividad,774000,Arrendamiento y gestión de bienes intangibles no financieros,N,774,
+grupo,780,Obtención y dotación de personal,N,,
+actividad,780000,Obtención y dotación de personal,N,780,"(Incluye las actividades vinculadas con la búsqueda, selección y colocación de personal, la actividad de casting de actores, etc.)"
+grupo,791,Servicios de agencias de viaje y otras actividades complementarias de apoyo turístico,N,,
+actividad,791100,Servicios minoristas de agencias de viajes,N,791,
+actividad,791200,Servicios mayoristas de agencias de viajes,N,791,
+actividad,791901,Servicios de turismo aventura,N,791,
+actividad,791909,Servicios complementarios de apoyo turístico n.c.p.,N,791,
+grupo,801,Servicios de seguridad e investigación,N,,
+actividad,801010,Servicios de transporte de caudales y objetos de valor,N,801,
+actividad,801020,Servicios de sistemas de seguridad,N,801,
+actividad,801090,Servicios de seguridad e investigación n.c.p.,N,801,
+grupo,811,Servicio combinado de apoyo a edificios,N,,
+actividad,811000,Servicio combinado de apoyo a edificios,N,811,
+grupo,812,Servicios de limpieza de edificios,N,,
+actividad,812010,Servicios de limpieza general de edificios,N,812,
+actividad,812020,Servicios de desinfección y exterminio de plagas en el ámbito urbano,N,812,
+actividad,812090,Servicios de limpieza n.c.p.,N,812,
+grupo,813,Servicios de jardinería y mantenimiento de espacios verdes,N,,
+actividad,813000,Servicios de jardinería y mantenimiento de espacios verdes,N,813,
+grupo,821,Servicios de apoyo a la administración de oficinas y empresas,N,,
+actividad,821100,Servicios combinados de gestión administrativa de oficinas,N,821,
+actividad,821900,"Servicios de fotocopiado, preparación de documentos y otros servicios de apoyo de oficina",N,821,
+grupo,822,"Servicios de ""call center""",N,,
+actividad,822000,"Servicios de ""call center""",N,822,
+grupo,823,"Servicios de organización de convenciones y exposiciones comerciales, excepto culturales y deportivos",N,,
+actividad,823000,"Servicios de organización de convenciones y exposiciones comerciales, excepto culturales y deportivos",N,823,
+grupo,829,Servicios empresariales n.c.p.,N,,
+actividad,829100,Servicios de agencias de cobro y calificación crediticia,N,829,
+actividad,829200,Servicios de envase y empaque,N,829,
+actividad,829900,Servicios empresariales n.c.p.,N,829,
+seccion,O,"ADMINISTRACION PUBLICA, DEFENSA Y SEGURIDAD SOCIAL OBLIGATORIA",,,
+grupo,841,Servicios de la Administración Pública,O,,
+actividad,841100,Servicios generales de la Administración Pública,O,841,"(Incluye el desempeño de funciones ejecutivas y legislativas de administración por parte de las entidades de la administración central, regional y local; la administración y supervisión de asuntos fiscales; la aplicación del presupuesto y la gestión de los fondos públicos y la deuda pública; la gestión administrativa de servicios estadísticos y sociológicos y de planificación social y económica a distintos niveles de la administración)"
+actividad,841200,"Servicios para la regulación de las actividades sanitarias, educativas, culturales, y restantes servicios sociales, excepto seguridad social obligatoria",O,841,(Incluye la gestión administrativa de programas destinados a mejorar el bienestar de los ciudadanos)
+actividad,841300,Servicios para la regulación de la actividad económica,O,841,(Incluye la administración pública y la regulación de varios sectores económicos; la gestión administrativa de actividades de carácter laboral; la aplicación de políticas de desarrollo regional)
+actividad,841900,Servicios auxiliares para los servicios generales de la Administración Pública,O,841,"(Incluye las actividades de servicios generales y de personal; la administración, dirección y apoyo de servicios generales, compras y suministros, etc. )"
+grupo,842,Prestación pública de servicios a la comunidad en general,O,,
+actividad,842100,Servicios de asuntos exteriores,O,842,
+actividad,842200,Servicios de defensa,O,842,
+actividad,842300,Servicios para el orden público y la seguridad,O,842,
+actividad,842400,Servicios de justicia,O,842,
+actividad,842500,Servicios de protección civil,O,842,
+grupo,843,"Servicios de la seguridad social obligatoria, excepto obras sociales",O,,
+actividad,843000,"Servicios de la seguridad social obligatoria, excepto obras sociales",O,843,(Incluye PAMI y ANSES)
+seccion,P,ENSEÑANZA,,,
+grupo,851,Enseñanza inicial y primaria,P,,
+actividad,851010,Guarderías y jardines maternales,P,851,
+actividad,851020,"Enseñanza inicial, jardín de infantes y primaria",P,851,
+grupo,852,Enseñanza secundaria,P,,
+actividad,852100,Enseñanza secundaria de formación general,P,852,
+actividad,852200,Enseñanza secundaria de formación técnica y profesional,P,852,
+grupo,853,Enseñanza superior y formación de posgrado,P,,
+actividad,853100,Enseñanza terciaria,P,853,
+actividad,853201,Enseñanza universitaria excepto formación de posgrado,P,853,
+actividad,853300,Formación de posgrado,P,853,
+grupo,854,Servicios de enseñanza n.c.p.,P,,
+actividad,854910,Enseñanza de idiomas,P,854,
+actividad,854920,Enseñanza de cursos relacionados con informática,P,854,
+actividad,854930,"Enseñanza para adultos, excepto discapacitados",P,854,
+actividad,854940,Enseñanza especial y para discapacitados,P,854,
+actividad,854950,"Enseñanza de gimnasia, deportes y actividades físicas",P,854,
+actividad,854960,Enseñanza artística,P,854,
+actividad,854990,Servicios de enseñanza n.c.p.,P,854,"(Incluye instrucción impartida mediante programas de radio, televisión, correspondencia y otros medios de comunicación, escuelas de manejo, actividades de enseñanza a domicilio y/o particulares, etc.)"
+grupo,855,Servicios de apoyo a la educación,P,,
+actividad,855000,Servicios de apoyo a la educación,P,855,
+seccion,Q,SALUD HUMANA Y SERVICIOS SOCIALES,,,
+grupo,861,Servicios de hospitales,Q,,
+actividad,861010,Servicios de internación excepto instituciones relacionadas con la salud mental,Q,861,
+actividad,861020,Servicios de internación en instituciones relacionadas con la salud mental,Q,861,
+grupo,862,Servicios de atención ambulatoria realizados por médicos y odontólogos,Q,,
+actividad,862110,Servicios de consulta médica,Q,862,"(Incluye las actividades de establecimientos sin internación o cuyos servicios se desarrollen en unidades independientes a las de internación: consultorios médicos, servicios de medicina laboral)"
+actividad,862120,Servicios de proveedores de atención médica domiciliaria,Q,862,"(Incluye las actividades llevadas a cabo en domicilios de pacientes con alta precoz, y que ofrecen atención por módulo)"
+actividad,862130,"Servicios de atención médica en dispensarios, salitas, vacunatorios y otros locales de atención primaria de la salud",Q,862,
+actividad,862200,Servicios odontológicos,Q,862,
+grupo,863,"Servicios de prácticas de diagnóstico y tratamiento; servicios integrados de consulta, diagnóstico y tratamiento",Q,,
+actividad,863110,Servicios de prácticas de diagnóstico en laboratorios,Q,863,"(Incluye análisis clínicos, bioquímica, anatomía patológica, laboratorio hematológico, etc.)"
+actividad,863120,Servicios de prácticas de diagnóstico por imágenes,Q,863,"(Incluye radiología, ecografía, resonancia magnética, etc.)"
+actividad,863190,Servicios de prácticas de diagnóstico n.c.p.,Q,863,
+actividad,863200,Servicios de tratamiento,Q,863,"(Incluye hemodiálisis, cobaltoterapia, etc)"
+actividad,863300,"Servicio médico integrado de consulta, diagnóstico y tratamiento",Q,863,
+grupo,864,Servicios de emergencias y traslados,Q,,
+actividad,864000,Servicios de emergencias y traslados,Q,864,
+grupo,869,Servicios relacionados con la salud humana n.c.p.,Q,,
+actividad,869010,Servicios de rehabilitación física,Q,869,"(Incluye actividades de profesionales excepto médicos: kinesiólogos, fisiatras, etc.)"
+actividad,869090,Servicios relacionados con la salud humana n.c.p.,Q,869,"(Incluye servicios de psicólogos, fonoaudiólogos, servicios de enfermería, terapia ocupacional, bancos de sangre, de semen,etc.)"
+grupo,870,Servicios sociales con alojamiento,Q,,
+actividad,870100,"Servicios de atención a personas con problemas de salud mental o de adicciones, con alojamiento",Q,870,
+actividad,870210,Servicios de atención a ancianos con alojamiento,Q,870,
+actividad,870220,Servicios de atención a personas minusválidas con alojamiento,Q,870,
+actividad,870910,Servicios de atención a niños y adolescentes carenciados con alojamiento,Q,870,
+actividad,870920,Servicios de atención a mujeres con alojamiento,Q,870,
+actividad,870990,Servicios sociales con alojamiento n.c.p.,Q,870,
+grupo,880,Servicios sociales sin alojamiento,Q,,
+actividad,880000,Servicios sociales sin alojamiento,Q,880,
+seccion,R,"SERVICIOS ARTÍSTICOS, CULTURALES, DEPORTIVOS Y DE ESPARCIMIENTO",,,
+grupo,900,Servicios artísticos y de espectáculos,R,,
+actividad,900011,Producción de espectáculos teatrales y musicales,R,900,
+actividad,900021,"Composición y representación de obras teatrales, musicales y artísticas",R,900,"(Incluye a compositores, actores, músicos, conferencistas, pintores, artistas plásticos etc.)"
+actividad,900030,Servicios conexos a la producción de espectáculos teatrales y musicales,R,900,"(Incluye diseño y manejo de escenografía, montaje de iluminación y sonido, etc.)"
+actividad,900040,Servicios de agencias de ventas de entradas,R,900,
+actividad,900091,Servicios de espectáculos artísticos n.c.p.,R,900,"(Incluye espectáculos circenses, de títeres, mimos, etc.)"
+grupo,910,"Servicios de bibliotecas, archivos y museos y servicios culturales n.c.p.",R,,
+actividad,910100,Servicios de bibliotecas y archivos,R,910,
+actividad,910200,Servicios de museos y preservación de lugares y edificios históricos,R,910,
+actividad,910300,"Servicios de jardines botánicos, zoológicos y de parques nacionales",R,910,
+actividad,910900,Servicios culturales n.c.p.,R,910,"(Incluye actividades sociales, culturales, recreativas y de interés local desarrollado por centros vecinales, barriales, sociedades de fomento, clubes no deportivos, etc.)"
+grupo,920,Servicios relacionados con juegos de azar y apuestas,R,,
+actividad,920001,"Servicios de recepción de apuestas de quiniela, lotería y similares",R,920,
+actividad,920009,Servicios relacionados con juegos de azar y apuestas n.c.p.,R,920,
+grupo,931,Servicios para la práctica deportiva,R,,
+actividad,931010,"Servicios de organización, dirección y gestión de prácticas deportivas en clubes",R,931,"(Incluye clubes de fútbol, golf, tiro, boxeo, etc.)"
+actividad,931020,"Explotación de instalaciones deportivas, excepto clubes",R,931,
+actividad,931030,Promoción y producción de espectáculos deportivos,R,931,
+actividad,931041,Servicios prestados por deportistas y atletas para la realización de prácticas deportivas,R,931,
+actividad,931042,Servicios prestados por profesionales y técnicos para la realización de prácticas deportivas,R,931,"(Incluye la actividad realizada por entrenadores, instructores, jueces árbitros, cronometradores, etc.)"
+actividad,931050,Servicios de acondicionamiento físico,R,931,"(Incluye gimnasios de musculación, pilates, yoga, personal trainner, etc.)"
+actividad,931090,Servicios para la práctica deportiva n.c.p.,R,931,
+grupo,939,Servicios de esparcimiento n.c.p.,R,,
+actividad,939010,Servicios de parques de diversiones y parques temáticos,R,939,
+actividad,939020,Servicios de salones de juegos,R,939,"(Incluye salones de billar, pool, bowling, juegos electrónicos, etc.)"
+actividad,939030,"Servicios de salones de baile, discotecas y similares",R,939,
+actividad,939090,Servicios de entretenimiento n.c.p.,R,939,
+seccion,S,SERVICIOS DE ASOCIACIONES Y SERVICIOS PERSONALES,,,
+grupo,941,"Servicios de organizaciones empresariales, profesionales y de empleadores",S,,
+actividad,941100,Servicios de organizaciones empresariales y de empleadores,S,941,
+actividad,941200,Servicios de organizaciones profesionales,S,941,
+grupo,942,Servicios de sindicatos,S,,
+actividad,942000,Servicios de sindicatos,S,942,
+grupo,949,Servicios de asociaciones n.c.p.,S,,
+actividad,949100,Servicios de organizaciones religiosas,S,949,
+actividad,949200,Servicios de organizaciones políticas,S,949,
+actividad,949910,"Servicios de mutuales, excepto mutuales de salud y financieras",S,949,
+actividad,949920,Servicios de consorcios de edificios,S,949,
+actividad,949930,Servicios de cooperativas cuando realizan varias actividades,S,949,
+actividad,949990,Servicios de asociaciones n.c.p.,S,949,
+grupo,951,Reparación y mantenimiento de equipos informáticos y equipos de comunicación,S,,
+actividad,951100,Reparación y mantenimiento de equipos informáticos,S,951,
+actividad,951200,Reparación y mantenimiento de equipos de telefonía y de comunicación,S,951,
+grupo,952,Reparación de efectos personales y enseres domésticos,S,,
+actividad,952100,Reparación de artículos eléctricos y electrónicos de uso doméstico,S,952,"(Incluye TV, radios, reproductores cd´s y dvd´s, cámaras de video de uso familiar, heladeras, lavarropas, secarropas, aire acondicionado de menos de 6000 frigorías)"
+actividad,952200,Reparación de calzado y artículos de marroquinería,S,952,
+actividad,952300,Reparación de tapizados y muebles,S,952,(Incluye la restauración de muebles)
+actividad,952910,"Reforma y reparación de cerraduras, duplicación de llaves. Cerrajerías",S,952,
+actividad,952920,Reparación de relojes y joyas. Relojerías,S,952,
+actividad,952990,Reparación de efectos personales y enseres domésticos n.c.p.,S,952,(Incluye la actividad de arreglos de prendas realizadas por modistas) | (No incluye la actividad de sastres y modistas que confeccionan prendas: grupo 141)
+grupo,960,Servicios personales n.c.p.,S,,
+actividad,960101,Servicios de limpieza de prendas prestado por tintorerías rápidas,S,960,
+actividad,960102,"Lavado y limpieza de artículos de tela, cuero y/o de piel, incluso la limpieza en seco",S,960,
+actividad,960201,Servicios de peluquería,S,960,
+actividad,960202,"Servicios de tratamiento de belleza, excepto los de peluquería",S,960,
+actividad,960300,Pompas fúnebres y servicios conexos,S,960,
+actividad,960910,"Servicios de centros de estética, spa y similares",S,960,"(Incluye baños turcos, saunas, solarios, centros de masajes y adelgazamiento, etc.)"
+actividad,960990,Servicios personales n.c.p.,S,960,"(Incluye actividades de astrología y espiritismo, las realizadas con fines sociales como agencias matrimoniales, de investigaciones genealógicas, de contratación de acompañantes, la actividad de lustrabotas, acomodadores de autos, etc.)"
+seccion,T,SERVICIOS DE HOGARES PRIVADOS QUE CONTRATAN SERVICIO DOMESTICO,,,
+grupo,970,Servicios de hogares privados que contratan servicio doméstico,T,,
+actividad,970000,Servicios de hogares privados que contratan servicio doméstico,T,970,
+seccion,U,SERVICIOS DE ORGANIZACIONES Y ÓRGANOS EXTRATERRITORIALES,,,
+grupo,990,Servicios de organizaciones y órganos extraterritoriales,U,,
+actividad,990000,Servicios de organizaciones y órganos extraterritoriales TABLA ANEXA AL F. 883 Responsables no comprendidos en la Clasificación de Actividades Económicas,U,990,
+actividad,000007,Jubilado,U,000,
+actividad,000008,Estudiante,U,000,
+actividad,000009,Ama de casa,U,000,
+actividad,000010,Ex agente de la Administración Pública,U,000,
+actividad,000011,Trabajador en relación de dependencia,U,000,(No incluye a los miembros directivos de sociedades s/Ley N° 19.550: actividades 702091 y 702092)
+actividad,000012,Regularización deudas Trabajadores Autónomos - Desempleado,U,000,
+actividad,000013,Agricultura Familiar RG 2880/2010.,U,000,

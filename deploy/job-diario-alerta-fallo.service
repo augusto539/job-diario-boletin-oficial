@@ -1,0 +1,16 @@
+[Unit]
+Description=Alerta de respaldo si job-diario.service termina en OnFailure
+# NO se dispara solo — lo dispara job-diario.service vía OnFailure= (ver ese
+# archivo). Existe porque run_diario.py ya manda su propia alerta por mail
+# (_enviar_alerta_fallo, ver run_diario.py) para las excepciones que atrapa
+# él mismo, pero eso no cubre el caso en que el contenedor muere ANTES de
+# que run_diario.py llegue a su propio except — por ejemplo si
+# TimeoutStartSec lo mata, o si el intérprete crashea. Esta unit es
+# independiente de la imagen (usa curl vía alerta_fallo_systemd.sh, corre
+# nativo en el host) para no depender de que el contenedor haya llegado a
+# arrancar siquiera.
+
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/job-diario/.env
+ExecStart=/bin/sh /opt/job-diario/alerta_fallo_systemd.sh

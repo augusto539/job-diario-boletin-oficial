@@ -1,0 +1,11 @@
+# Secretos reales (el .env.example sí se versiona, como plantilla)
+/deploy/.env
+
+# Estado de runtime — en producción vive en el volumen montado
+# (/opt/job-diario/data), nunca en el repo; esto es por si se corre local.
+/data-runtime/
+
+# Python
+__pycache__/
+*.pyc
+.venv/

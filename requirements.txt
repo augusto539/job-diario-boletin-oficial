@@ -1,0 +1,18 @@
+# Dependencias del job diario del Boletín Oficial de Mendoza.
+# Instalar todo de una:  pip install -r requirements.txt
+# (Solo paquetes de terceros; el resto son de la biblioteca estandar de Python.)
+#
+# NO incluye zeep/cryptography (webservice SOAP de ARCA): ese flujo se
+# reemplazó por descarga directa de los padrones públicos (ver
+# dependencias_externas/actualizar_padrones.py), y nada de este repo importa
+# esos paquetes (confirmado con grep antes de sacarlos).
+
+# --- Extraccion y post-procesamiento (Claude + PDF + Excel) ---
+anthropic>=0.40.0        # API de Claude (tiempo real), cache_control
+pdfplumber>=0.11.0       # extraccion de texto de los PDFs del boletin
+pandas>=2.0.0            # dataframes y armado del Excel/CSV intermedio
+openpyxl>=3.1.0          # motor de lectura/escritura .xlsx (usado por pandas)
+requests>=2.31.0         # descarga de boletines y de los padrones ARCA
+
+# --- Carga a PostgreSQL ---
+psycopg2-binary>=2.9.0   # driver Postgres para cargar_incremental.py
