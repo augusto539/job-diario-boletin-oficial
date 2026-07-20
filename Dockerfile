@@ -7,7 +7,16 @@
 FROM python:3.13-slim
 WORKDIR /app
 
-RUN groupadd -r app && useradd -r -g app app
+# uid/gid 1001, no un "system user" arbitrario (useradd -r): en producción
+# se monta un volumen del host sobre /app/data-runtime (ver
+# deploy/job-diario.service) y Docker respeta el ownership del host para
+# ese punto de montaje, ignorando el chown de esta imagen — si el uid de
+# adentro no coincide con el dueño real del directorio del host, falla con
+# PermissionError apenas intenta escribir ahí. 1001 es el uid real del
+# usuario "ubuntu" del servidor (confirmado con "id ubuntu"); si se
+# despliega en otro host, ajustar acá o el ownership de /opt/job-diario/data
+# para que coincidan.
+RUN groupadd -g 1001 app && useradd -u 1001 -g app app
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
