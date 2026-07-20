@@ -38,10 +38,11 @@ ExecStart=/usr/bin/docker run --rm \
   -v /opt/job-diario/data:/app/data-runtime \
   ghcr.io/augusto539/job-diario-boletin-oficial:latest
 # Si por lo que sea la corrida se cuelga (red, API lenta), no dejar el
-# contenedor corriendo para siempre — cortar y que se note. La descarga de
-# los ~200MB de padrones ARCA + la extracción de varios PDFs (ej. tras un
-# feriado con más de una edición pendiente) puede superar los 30 min.
-TimeoutStartSec=3600
+# contenedor corriendo para siempre — cortar y que se note. Subido a 6h
+# (21600) para la corrida de catch-up de los 913 boletines históricos
+# pendientes -- bajar de nuevo a algo más chico (ej. 3600) para el uso
+# normal día a día, una vez terminado ese catch-up puntual.
+TimeoutStartSec=21600
 
 [Install]
 WantedBy=multi-user.target
