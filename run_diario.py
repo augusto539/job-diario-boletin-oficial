@@ -75,7 +75,12 @@ sys.path.insert(0, str(DEP_DIR))
 
 from transformaciones import conectar
 import cargar_incremental
-import actualizar_padrones_arca
+# Deshabilitado a propósito (ver bloque comentado en _enriquecer/main más
+# abajo): la descarga+parseo de los padrones ARCA se va a mover a un job
+# semanal aparte (sábados 3am), no a correr más desde acá. Mientras ese job
+# no exista, el job diario reusa indefinidamente los padrones ya presentes
+# en el volumen (Padrones procesados/) sin intentar refrescarlos nunca.
+# import actualizar_padrones_arca
 
 HEARTBEAT_FILE = DATA_DIR / "heartbeat.json"
 
@@ -415,11 +420,18 @@ def main():
 
         resumen = {"procesados": 0, "salteados": 0}
         if extraido is not None:
-            if _padrones_frescos():
-                log.info(f"Padrones ARCA reusados (< {PADRONES_MAX_HORAS}h de antigüedad), sin re-descargar.")
-            else:
-                log.info("Actualizando padrones ARCA (descarga + limpieza) antes de enriquecer...")
-                actualizar_padrones_arca.actualizar()
+            # Deshabilitado a propósito: el job diario ya NO descarga ni
+            # refresca los padrones ARCA -- reusa indefinidamente lo que ya
+            # esté en Padrones procesados/ (ver import comentado arriba).
+            # Refrescarlos va a ser trabajo de un job semanal aparte (sábados
+            # 3am, todavía sin implementar). Si algún día se vuelve a activar
+            # esto acá, _padrones_frescos()/PADRONES_MAX_HORAS siguen abajo.
+            #
+            # if _padrones_frescos():
+            #     log.info(f"Padrones ARCA reusados (< {PADRONES_MAX_HORAS}h de antigüedad), sin re-descargar.")
+            # else:
+            #     log.info("Actualizando padrones ARCA (descarga + limpieza) antes de enriquecer...")
+            #     actualizar_padrones_arca.actualizar()
             enriquecido = _enriquecer(extraido, staging_dir)
             resumen = cargar_incremental.cargar(enriquecido)
             log.info(f"Carga completa: {resumen}")

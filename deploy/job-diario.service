@@ -71,11 +71,12 @@ ExecStart=/usr/bin/docker run --rm \
   -v /opt/job-diario/data:/app/data-runtime \
   ghcr.io/augusto539/job-diario-boletin-oficial:latest
 # Si por lo que sea la corrida se cuelga (red, API lenta), no dejar el
-# contenedor corriendo para siempre — cortar y que se note. Subido a 6h
-# (21600) para la corrida de catch-up de los 913 boletines históricos
-# pendientes -- bajar de nuevo a algo más chico (ej. 3600) para el uso
-# normal día a día, una vez terminado ese catch-up puntual.
-TimeoutStartSec=21600
+# contenedor corriendo para siempre — cortar y que se note. Vuelto a un
+# valor de operación normal ya terminado el catch-up puntual (que usó 6h/
+# 21600s): las corridas normales (1 PDF, padrones ya cacheados) tardan
+# ~3 minutos: 10 minutos da margen de sobra sin dejar un cuelgue colgado
+# todo el día.
+TimeoutStartSec=600
 
 [Install]
 WantedBy=multi-user.target
