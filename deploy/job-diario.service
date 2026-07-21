@@ -38,12 +38,17 @@ ExecStartPre=/usr/bin/docker pull ghcr.io/augusto539/job-diario-boletin-oficial:
 # el servidor entero quedó sin responder ni por SSH). --memory-swap igual
 # a --memory desactiva el swap extra para este contenedor — si se pasa del
 # límite, que lo mate el OOM killer al toque, no que arrastre a todo el
-# servidor a fuerza de swap-thrashing.
+# servidor a fuerza de swap-thrashing. Subido de 350m a 500m: con 350m el
+# OOM killer mató al contenedor (returncode -9) apenas la extracción tuvo
+# que procesar PDFs con contenido real (Contratos Sociales) — 350m alcanzaba
+# solo para el caso "sin sociedades" (nada que parsear/mandar a Claude). El
+# host se mantuvo sano durante ese fallo (el límite hizo su trabajo), así
+# que subir acá es seguro de probar.
 ExecStart=/usr/bin/docker run --rm \
   --name job-diario-run \
   --network app_default \
-  --memory=350m \
-  --memory-swap=350m \
+  --memory=500m \
+  --memory-swap=500m \
   --cpus=0.5 \
   --env-file /opt/job-diario/.env \
   -v /opt/job-diario/data:/app/data-runtime \
