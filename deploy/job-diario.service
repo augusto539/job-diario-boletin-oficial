@@ -48,12 +48,24 @@ ExecStartPre=/usr/bin/docker pull ghcr.io/augusto539/job-diario-boletin-oficial:
 # tamaño del PDF, es la memoria base de Python+pandas+anthropic+pdfplumber
 # ya cargados más el pico de procesamiento. "docker stats" confirmó que los
 # otros 3 contenedores (postgres/app/caddy) usan ~94Mi combinados sobre
-# 956Mi totales -- hay mucho más margen del que se estaba usando.
+# 956Mi totales -- hay mucho más margen del que se estaba usando. Encontrada
+# la causa real de fondo: un boletín de 97 páginas (edición grande, no lo
+# típico de 1-5 páginas) necesita ~756MB de pico SOLO para el parseo de
+# pdfplumber (medido localmente con /usr/bin/time -l, antes de sumarle
+# pandas/anthropic/el resto del pipeline) -- con 956Mi totales de RAM en la
+# VM, no hay margen para poner --memory por las nubes. En vez de eso, se
+# habilita swap PARA ESTE CONTENEDOR (memory-swap > memory, en vez de
+# igual): con MAX_WORKERS=1 y BOLETIN_BATCH_SIZE=1 hay como mucho UN solo
+# PDF procesándose a la vez (nunca más), así que ya no hay riesgo del
+# swap-thrashing masivo y concurrente que tumbó el servidor la primera vez
+# (eso pasó con 32 workers en paralelo). Este colchón de swap es solo para
+# el caso raro de una edición gigante -- el día a día (1 PDF chico) ni lo
+# toca.
 ExecStart=/usr/bin/docker run --rm \
   --name job-diario-run \
   --network app_default \
-  --memory=700m \
-  --memory-swap=700m \
+  --memory=800m \
+  --memory-swap=1600m \
   --cpus=0.5 \
   --env-file /opt/job-diario/.env \
   -v /opt/job-diario/data:/app/data-runtime \
