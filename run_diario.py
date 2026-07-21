@@ -141,13 +141,26 @@ def _determinar_pendientes() -> dict:
 
 
 def _armar_carpeta_pendientes(pendientes: dict, staging_dir: Path) -> Path:
+    """Arma la carpeta de symlinks desde cero en cada corrida — si quedaron
+    symlinks de un intento anterior del mismo día (staging_dir es por
+    fecha, así que una corrida fallida y reintentada el mismo día reutiliza
+    la carpeta), extraer_sociedades.py los procesaría TODOS (no filtra por
+    `pendientes`, solo lee lo que hay físicamente en la carpeta) — con
+    BOLETIN_BATCH_SIZE de por medio, eso significa procesar de más sin que
+    el recorte del batch tenga ningún efecto real. Bug real encontrado en
+    producción: un batch recortado a 1 terminó igual mandando 7 PDFs a
+    extraer_sociedades.py, porque la carpeta traía symlinks acumulados de
+    tres intentos fallidos anteriores en el mismo día."""
     carpeta = staging_dir / "pendientes"
-    carpeta.mkdir(parents=True, exist_ok=True)
+    if carpeta.exists():
+        import shutil
+        shutil.rmtree(carpeta)
+    carpeta.mkdir(parents=True)
     boletines_dir = DATA_DIR / "PDFs" / "boletines"
     for nombre in pendientes:
         origen = boletines_dir / nombre
         destino = carpeta / nombre
-        if origen.exists() and not destino.exists():
+        if origen.exists():
             destino.symlink_to(origen)
     return carpeta
 
