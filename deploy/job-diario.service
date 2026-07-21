@@ -31,9 +31,20 @@ EnvironmentFile=/opt/job-diario/.env
 # repo (que dispara .github/workflows/build.yml) queda disponible solo, sin
 # tener que reinstalar nada acá.
 ExecStartPre=/usr/bin/docker pull ghcr.io/augusto539/job-diario-boletin-oficial:latest
+# Techo duro de recursos: el servidor es una VM.Standard.E2.1.Micro
+# (956Mi RAM totales, compartida con postgres/app/caddy de la web) — sin
+# esto, una corrida que se va de mandíbula (ej. catch-up con muchos
+# pendientes) puede ahogar TODO el host, no solo el contenedor (ya pasó:
+# el servidor entero quedó sin responder ni por SSH). --memory-swap igual
+# a --memory desactiva el swap extra para este contenedor — si se pasa del
+# límite, que lo mate el OOM killer al toque, no que arrastre a todo el
+# servidor a fuerza de swap-thrashing.
 ExecStart=/usr/bin/docker run --rm \
   --name job-diario-run \
   --network app_default \
+  --memory=350m \
+  --memory-swap=350m \
+  --cpus=0.5 \
   --env-file /opt/job-diario/.env \
   -v /opt/job-diario/data:/app/data-runtime \
   ghcr.io/augusto539/job-diario-boletin-oficial:latest

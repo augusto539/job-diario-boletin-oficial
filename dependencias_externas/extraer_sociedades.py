@@ -79,7 +79,12 @@ MAX_TOKENS     = 3072             # Subido a 3072: aún había truncados en bloq
                                    # revisar este margen.
 MAX_REINTENTOS = 3                # Intentos ante errores de API (rate limit, timeout, conexión)
 ESPERA_BASE    = 5                # Segundos base para backoff exponencial en errores de conexión
-MAX_WORKERS    = 32                # PDFs procesados en paralelo (1 = secuencial)
+MAX_WORKERS    = 1                 # PDFs procesados en paralelo (1 = secuencial). Bajado de 32: esta
+                                   # copia es para el job diario, típicamente 1 PDF/corrida -- 32 solo
+                                   # importa (y es peligroso: satura CPU/memoria) en un catch-up con
+                                   # muchos pendientes en cola, en un servidor de 1 OCPU compartido con
+                                   # el resto de la app. BLOQUES_EN_PARALELO (abajo) es el que sí
+                                   # importa en el día a día, con 1 solo PDF.
 BLOQUES_POR_LLAMADA = 2            # Bloques del boletín agrupados en una sola llamada a Claude.
                                    # Reduce el número de llamadas (y cuántas veces se paga la lectura
                                    # del caché del system prompt) sin cambiar qué se extrae de cada uno.

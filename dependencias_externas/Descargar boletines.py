@@ -32,7 +32,9 @@ DOWNLOAD_DIR = os.getenv(
 )
 MAPPING_FILE = Path(DOWNLOAD_DIR) / "ids_boletines.json"   # nombre_archivo -> id interno del boletín
 
-WORKERS        = 6      # Descargas en paralelo (subí/bajá según ancho de banda y el server)
+WORKERS        = 2      # Descargas en paralelo. Bajado de 6: esta copia corre en un servidor
+                        # de 1 OCPU compartido con el resto de la app (Postgres/web) -- 6 solo
+                        # importaba en corridas de backfill masivo, no en el día a día (1 PDF).
 TIMEOUT        = 30     # Segundos máximos por request
 REINTENTOS     = 3      # Reintentos ante error de conexión
 HEADERS        = {"User-Agent": "Mozilla/5.0 (descarga boletines)"}
