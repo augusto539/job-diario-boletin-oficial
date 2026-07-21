@@ -35,9 +35,13 @@ Los archivos intermedios (extracción y enriquecimiento) son **CSV**, no Excel
 .xlsx transitorio que se convierte a .csv y se borra al toque.
 
 Al terminar una corrida exitosa se borran: los PDF de los boletines ya
-cargados (de `$BOLETIN_DATA_DIR/PDFs/boletines/`), los padrones ARCA ya
-usados (se regeneran frescos la próxima vez que haga falta) y toda la
-carpeta de staging del día.
+cargados (de `$BOLETIN_DATA_DIR/PDFs/boletines/`) y toda la carpeta de
+staging del día. Los padrones ARCA procesados (CLAEsMendoza.csv, Padrón
+sociedades.csv) se conservan y reusan mientras tengan menos de
+BOLETIN_PADRONES_MAX_HORAS (default 20h) -- descargar y reparsear con
+pandas el Registro Nacional de Sociedades (~3M filas) en cada corrida fue
+lo que de verdad tumbó el servidor durante el catch-up, no el tamaño de
+los PDF.
 
 Uso (pensado para correr contenedorizado, disparado por un timer de
 systemd — ver deploy/):
@@ -294,15 +298,27 @@ def _limpiar_archivos_procesados(pendientes: dict):
         log.info(f"{borrados} PDF(s) de boletines ya cargados, borrados de PDFs/boletines/.")
 
 
-def _limpiar_padrones_arca():
-    """Borra los CSV de padrones ARCA ya usados — se regeneran frescos
-    (descarga + limpieza) en la próxima corrida que tenga boletines nuevos."""
+PADRONES_MAX_HORAS = int(os.environ.get("BOLETIN_PADRONES_MAX_HORAS", "20"))
+
+
+def _padrones_frescos(horas: int = PADRONES_MAX_HORAS) -> bool:
+    """
+    True si los padrones ya procesados existen y son recientes -- evita
+    volver a descargar+parsear con pandas los ~3M de filas del Registro
+    Nacional de Sociedades en cada corrida. Son registros nacionales que
+    ARCA/AFIP no actualiza más que una vez al día, así que reusar el archivo
+    de corridas anteriores del mismo día es seguro. Esto fue lo que de
+    verdad tumbó el servidor durante el catch-up (no el PDF grande): con
+    BOLETIN_BATCH_SIZE=1, cada lote repetía la descarga+parseo completo.
+    """
     padrones_dir = DATA_DIR / "ARCA" / "Padrones procesados"
+    import time
+    limite = time.time() - horas * 3600
     for nombre in ("Padrón sociedades.csv", "CLAEsMendoza.csv"):
         p = padrones_dir / nombre
-        if p.exists():
-            p.unlink()
-            log.info(f"Borrado padrón ARCA ya usado: {nombre}")
+        if not p.exists() or p.stat().st_mtime < limite:
+            return False
+    return True
 
 
 def _limpiar_staging(staging_dir: Path):
@@ -394,8 +410,11 @@ def main():
 
         resumen = {"procesados": 0, "salteados": 0}
         if extraido is not None:
-            log.info("Actualizando padrones ARCA (descarga + limpieza) antes de enriquecer...")
-            actualizar_padrones_arca.actualizar()
+            if _padrones_frescos():
+                log.info(f"Padrones ARCA reusados (< {PADRONES_MAX_HORAS}h de antigüedad), sin re-descargar.")
+            else:
+                log.info("Actualizando padrones ARCA (descarga + limpieza) antes de enriquecer...")
+                actualizar_padrones_arca.actualizar()
             enriquecido = _enriquecer(extraido, staging_dir)
             resumen = cargar_incremental.cargar(enriquecido)
             log.info(f"Carga completa: {resumen}")
@@ -406,11 +425,10 @@ def main():
 
         _actualizar_heartbeat(ok=True, detalle={**resumen, "sin_sociedades": registrados_vacios})
 
-        # Limpieza post-éxito: libera espacio (PDFs ya cargados, padrones ARCA
-        # ya usados, y toda la carpeta de staging del día).
+        # Limpieza post-éxito: libera espacio (PDFs ya cargados y toda la
+        # carpeta de staging del día). Los padrones ARCA procesados NO se
+        # borran acá -- se reusan mientras estén frescos (_padrones_frescos).
         _limpiar_archivos_procesados(pendientes)
-        if extraido is not None:
-            _limpiar_padrones_arca()
         _limpiar_staging(staging_dir)
     except Exception as e:
         log.exception("El job diario falló.")

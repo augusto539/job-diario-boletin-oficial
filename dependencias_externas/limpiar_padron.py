@@ -62,20 +62,21 @@ def main() -> Path | None:
         )
         return None
 
+    # Se lee con `usecols` en vez de leer todo y descartar después: el CSV
+    # nacional trae ~18 columnas de domicilio que nunca hacen falta acá (se
+    # tiraban dos líneas más abajo) -- para ~3M de filas, no materializarlas
+    # nunca reduce bastante el pico de memoria de este paso (el más pesado de
+    # todo el pipeline, corre sobre el archivo completo antes de filtrar a
+    # Mendoza).
+    COLUMNAS_NECESARIAS = [
+        "cuit", "razon_social", "fecha_hora_contrato_social",
+        "actividad_codigo", "actividad_descripcion", "actividad_orden", "actividad_estado",
+        "dom_fiscal_provincia", "dom_legal_provincia",
+    ]
     logging.info(f"Leyendo: {origen.name} ...")
-    df = pd.read_csv(origen, dtype={"cuit": str})
+    df = pd.read_csv(origen, dtype={"cuit": str}, usecols=COLUMNAS_NECESARIAS)
     logging.info(f"  {len(df):,} filas leídas.")
 
-    df = df.drop(columns=[
-        "tipo_societario", "fecha_hora_actualizacion",
-        "dom_fiscal_localidad", "dom_fiscal_calle", "dom_fiscal_numero",
-        "dom_fiscal_piso", "dom_fiscal_departamento", "dom_fiscal_cp",
-        "dom_fiscal_estado_domicilio",
-        "dom_legal_localidad", "dom_legal_calle", "dom_legal_numero",
-        "dom_legal_piso", "dom_legal_departamento", "dom_legal_cp",
-        "dom_legal_estado_domicilio",
-        "numero_inscripcion", "actividad_vigencia",
-    ])
     df = df[df["cuit"].notna() & df["actividad_codigo"].notna()]
     df = df[(df["dom_fiscal_provincia"] == "MENDOZA") | (df["dom_legal_provincia"] == "MENDOZA")]
     df = df.drop(columns=["dom_fiscal_provincia", "dom_legal_provincia"])
