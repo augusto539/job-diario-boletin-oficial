@@ -180,6 +180,11 @@ def _correr_extraccion(carpeta_pendientes: Path, staging_dir: Path) -> Path | No
     env["BOLETIN_INPUT_DIR"] = str(carpeta_pendientes)
     env["BOLETIN_OUTPUT_FILE"] = str(output_file_xlsx)
     env["BOLETIN_CHECKPOINT"] = str(checkpoint_file)
+    # Sin esto, extraer_id_boletin() no encuentra ids_boletines.json (mira acá
+    # abajo por qué import), "ID del boletín" sale vacío en cada fila, y
+    # cargar_incremental.py termina insertando boletines.id_pdf=NULL en vez
+    # del id real -- bug encontrado en producción, ver commit que lo corrige.
+    env["BOLETIN_DOWNLOAD_DIR"] = str(DATA_DIR / "PDFs" / "boletines")
     resultado = subprocess.run(
         [sys.executable, str(DEP_DIR / "extraer_sociedades.py")],
         cwd=JOB_DIR, env=env, capture_output=True, text=True,

@@ -412,16 +412,23 @@ def extraer_fecha_boletin(nombre_archivo: str) -> str:
     return ""
 
 
-_IDS_MAPPING_FILE = Path(__file__).parent / "PDFs" / "boletines" / "ids_boletines.json"
+_IDS_MAPPING_FILE = (
+    Path(os.environ.get("BOLETIN_DOWNLOAD_DIR", str(Path(__file__).parent / "PDFs" / "boletines")))
+    / "ids_boletines.json"
+)
 
 def _cargar_mapping_ids() -> dict:
     """Carga el mapeo nombre_archivo -> id interno del boletín, generado por
-    'Descargar boletines.py' (siempre en PDFs/boletines/ids_boletines.json,
-    la ubicación canónica — NO depende de BOLETINES_DIR/BOLETIN_INPUT_DIR:
-    si se procesa una carpeta con un subconjunto de PDFs (symlinks a
+    'Descargar boletines.py' en BOLETIN_DOWNLOAD_DIR/ids_boletines.json — la
+    ubicación canónica, NO depende de BOLETINES_DIR/BOLETIN_INPUT_DIR: si se
+    procesa una carpeta con un subconjunto de PDFs (symlinks a
     PDFs/boletines/, ej. para un backfill parcial), esa carpeta no tiene su
     propia copia del mapeo, pero el nombre de archivo sigue siendo la clave
-    correcta contra el mapeo canónico)."""
+    correcta contra el mapeo canónico. (Antes de este fix: hardcodeado a una
+    ruta relativa a este archivo, que dentro del contenedor no existe -- el
+    mapeo siempre salía vacío y "ID del boletín" quedaba vacío en cada fila,
+    lo que hacía que cargar_incremental.py insertara boletines.id_pdf=NULL en
+    vez del id real. Ver commit que corrige esto + limpieza de datos.)"""
     if _IDS_MAPPING_FILE.exists():
         try:
             return json.loads(_IDS_MAPPING_FILE.read_text(encoding="utf-8"))
