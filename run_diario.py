@@ -84,6 +84,11 @@ HEARTBEAT_FILE = DATA_DIR / "heartbeat.json"
 # una corrida de catch-up legítima más grande.
 MAX_PENDIENTES = int(os.environ.get("BOLETIN_MAX_PENDIENTES", "5"))
 
+# Cuántos pendientes ATACAR de verdad en esta corrida (0 = sin límite, todos
+# los que pasaron el fusible de arriba). Ver el comentario en main() donde
+# se usa -- pensado para catch-ups grandes en un servidor chico.
+BATCH_SIZE = int(os.environ.get("BOLETIN_BATCH_SIZE", "0"))
+
 
 def _log_setup() -> None:
     # Loguea a stdout (no a archivo): corriendo en un contenedor, es
@@ -356,6 +361,21 @@ def main():
                 "Se aborta ANTES de gastar en extracción (Claude). Revisar a mano; "
                 "si es una corrida de catch-up legítima, subir BOLETIN_MAX_PENDIENTES."
             )
+
+        # BOLETIN_BATCH_SIZE (opcional, default sin límite): recorta a los
+        # primeros N pendientes de ESTA corrida, dejando el resto para la
+        # próxima -- distinto de MAX_PENDIENTES (que solo decide si aborta
+        # o no). Pensado para catch-ups grandes en un servidor chico: subir
+        # MAX_PENDIENTES acepta que el backlog es legítimo, BATCH_SIZE
+        # controla cuánto de ese backlog se ataca por corrida.
+        if BATCH_SIZE and len(pendientes) > BATCH_SIZE:
+            restantes = len(pendientes) - BATCH_SIZE
+            pendientes = dict(sorted(pendientes.items())[:BATCH_SIZE])
+            log.info(
+                f"BOLETIN_BATCH_SIZE={BATCH_SIZE}: procesando {len(pendientes)} de esta corrida, "
+                f"quedan {restantes} para corridas siguientes."
+            )
+
         carpeta_pendientes = _armar_carpeta_pendientes(pendientes, staging_dir)
         extraido = _correr_extraccion(carpeta_pendientes, staging_dir)
 
