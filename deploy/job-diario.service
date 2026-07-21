@@ -43,12 +43,17 @@ ExecStartPre=/usr/bin/docker pull ghcr.io/augusto539/job-diario-boletin-oficial:
 # que procesar PDFs con contenido real (Contratos Sociales) — 350m alcanzaba
 # solo para el caso "sin sociedades" (nada que parsear/mandar a Claude). El
 # host se mantuvo sano durante ese fallo (el límite hizo su trabajo), así
-# que subir acá es seguro de probar.
+# que subir acá es seguro de probar. Subido de nuevo a 700m: con 500m siguió
+# muriendo (OOM) incluso con UN SOLO PDF real de apenas 778KB -- no es
+# tamaño del PDF, es la memoria base de Python+pandas+anthropic+pdfplumber
+# ya cargados más el pico de procesamiento. "docker stats" confirmó que los
+# otros 3 contenedores (postgres/app/caddy) usan ~94Mi combinados sobre
+# 956Mi totales -- hay mucho más margen del que se estaba usando.
 ExecStart=/usr/bin/docker run --rm \
   --name job-diario-run \
   --network app_default \
-  --memory=500m \
-  --memory-swap=500m \
+  --memory=700m \
+  --memory-swap=700m \
   --cpus=0.5 \
   --env-file /opt/job-diario/.env \
   -v /opt/job-diario/data:/app/data-runtime \
