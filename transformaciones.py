@@ -115,15 +115,35 @@ def clean_cuit(v):
     return s if re.fullmatch(r"\d{11}", s) else None
 
 
-def clean_doc(v):
-    """Documento (DNI u otro): solo dígitos, hasta 30 chars. None si vacío."""
+_PREFIJOS_TIPO_DOC = {"DNI": "DNI", "CI": "CI", "PAS": "PAS", "LE": "LE", "LC": "LC"}
+
+
+def parse_documento(v):
+    """
+    Documento de identidad -> (tipo_documento, documento), o (None, None) si
+    está vacío. `extraer_sociedades.py` (ver `normalizar_dnis()` ahí) ya
+    marca los documentos NO argentinos con un prefijo "XX: numero" (ej.
+    "CI: 4523678", "PAS: ABC123456") y deja los DNI argentinos sin prefijo.
+
+    Sin prefijo -> se asume DNI argentino (caso típico): se limpian todos
+    los caracteres no numéricos, igual que antes.
+    Con prefijo reconocido -> el tipo real (CI/PAS/LE/LC) en vez de
+    hardcodear 'DNI', y el número se limpia dejando SOLO puntuación/espacios
+    (no dígitos) porque pasaportes y algunas cédulas son alfanuméricos —
+    limpiarlos con \\D (solo dígitos) mutila el número real.
+    """
     if es_vacio(v):
-        return None
+        return None, None
     s = str(v).strip()
     if s.endswith(".0"):
         s = s[:-2]
-    s = re.sub(r"\D", "", s)
-    return s[:30] if s else None
+    m = re.match(r"^([A-Za-z]{2,3})\s*:\s*(.+)$", s)
+    if m:
+        tipo = _PREFIJOS_TIPO_DOC.get(m.group(1).upper(), m.group(1).upper())
+        numero = re.sub(r"[^A-Za-z0-9]", "", m.group(2)).upper()
+        return (tipo, numero[:30]) if numero else (None, None)
+    numero = re.sub(r"\D", "", s)
+    return ("DNI", numero[:30]) if numero else (None, None)
 
 
 def parse_fecha(v):
@@ -392,7 +412,7 @@ def resolver_persona(cur, nombre, doc, cuit, cache: dict):
     """
     nombre_t = texto(nombre)
     cuit_v = clean_cuit(cuit)
-    doc_v = clean_doc(doc)
+    tipo_doc_v, doc_v = parse_documento(doc)
     if nombre_t is None and doc_v is None and cuit_v is None:
         return None
     nkey = normalizar_nombre(nombre_t) if nombre_t else None
@@ -404,7 +424,7 @@ def resolver_persona(cur, nombre, doc, cuit, cache: dict):
             campos.append("cuit = COALESCE(cuit, %s)"); valores.append(cuit_v)
         if doc_v:
             campos.append("documento = COALESCE(documento, %s)"); valores.append(doc_v)
-            campos.append("tipo_documento = COALESCE(tipo_documento, 'DNI')")
+            campos.append("tipo_documento = COALESCE(tipo_documento, %s)"); valores.append(tipo_doc_v)
         if campos:
             valores.append(pid)
             cur.execute(f"UPDATE personas_fisicas SET {', '.join(campos)} WHERE id = %s", valores)
@@ -458,7 +478,7 @@ def resolver_persona(cur, nombre, doc, cuit, cache: dict):
         (
             truncar(nombre_t or "(sin nombre)", 255),
             truncar(nkey or (nombre_t or "(sin nombre)").upper(), 255),
-            "DNI" if doc_v else None,
+            tipo_doc_v,
             doc_v,
             cuit_v,
         ),
