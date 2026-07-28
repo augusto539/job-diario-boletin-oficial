@@ -185,6 +185,9 @@ def _correr_extraccion(carpeta_pendientes: Path, staging_dir: Path) -> Path | No
     env["BOLETIN_INPUT_DIR"] = str(carpeta_pendientes)
     env["BOLETIN_OUTPUT_FILE"] = str(output_file_xlsx)
     env["BOLETIN_CHECKPOINT"] = str(checkpoint_file)
+    # Resumen de uso/costo de la API (ver _registrar_gasto_ia más abajo) --
+    # alimenta la tarjeta "Gasto API" del panel de admin.
+    env["BOLETIN_STATS_FILE"] = str(staging_dir / "stats_ia.json")
     # Sin esto, extraer_id_boletin() no encuentra ids_boletines.json (mira acá
     # abajo por qué import), "ID del boletín" sale vacío en cada fila, y
     # cargar_incremental.py termina insertando boletines.id_pdf=NULL en vez
@@ -247,6 +250,37 @@ def _fecha_desde_nombre(nombre_archivo: str):
         return date(int(s[:4]), int(s[4:6]), int(s[6:8]))
     except ValueError:
         return None
+
+
+def _registrar_gasto_ia(staging_dir: Path):
+    """
+    Persiste en Postgres el uso/costo estimado de la API que dejó
+    extraer_sociedades.py en BOLETIN_STATS_FILE (ver ahí) -- alimenta la
+    tarjeta "Gasto API" del panel de admin (reemplaza a la Usage & Cost
+    Admin API de Anthropic, no disponible para cuentas individuales). Una
+    fila por CORRIDA del job diario, no por boletín: extraer_sociedades.py
+    procesa todos los PDFs de la corrida en un solo proceso y no desglosa
+    el costo por boletín individual.
+    """
+    stats_file = staging_dir / "stats_ia.json"
+    if not stats_file.exists():
+        return
+    datos = json.loads(stats_file.read_text(encoding="utf-8"))
+    conn = conectar()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "INSERT INTO gasto_extraccion_ia "
+            "(llamadas, tokens_input, tokens_output, tokens_cache_write, tokens_cache_read, costo_usd) "
+            "VALUES (%s,%s,%s,%s,%s,%s)",
+            (
+                datos["llamadas"], datos["tokens_input"], datos["tokens_output"],
+                datos["tokens_cache_write"], datos["tokens_cache_read"], datos["costo_usd"],
+            ),
+        )
+        conn.commit()
+    finally:
+        conn.close()
 
 
 def _registrar_pendientes_sin_datos(pendientes: dict):
@@ -417,6 +451,7 @@ def main():
 
         carpeta_pendientes = _armar_carpeta_pendientes(pendientes, staging_dir)
         extraido = _correr_extraccion(carpeta_pendientes, staging_dir)
+        _registrar_gasto_ia(staging_dir)
 
         resumen = {"procesados": 0, "salteados": 0}
         if extraido is not None:

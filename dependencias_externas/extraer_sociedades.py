@@ -31,6 +31,12 @@ BOLETINES_DIR       = Path(os.getenv("BOLETIN_INPUT_DIR", str(Path(__file__).par
 BOLETINES_PRUEBA    = Path(__file__).parent / "PDFs" / "prueba campos nuevos"
 OUTPUT_FILE         = Path(os.getenv("BOLETIN_OUTPUT_FILE", str(Path(__file__).parent / "Resultados" / "Sociedades Mendoza 2023 - 2026.xlsx")))
 CHECKPOINT_FILE     = Path(os.getenv("BOLETIN_CHECKPOINT", str(Path(__file__).parent / "checkpoint.json")))
+# Opcional: si está seteada, al final de una corrida exitosa se vuelca acá
+# el resumen de uso/costo de la API (ver _stats/_costo_estimado más abajo) en
+# JSON, para que run_diario.py lo lea y lo persista en Postgres (tarjeta
+# "Gasto API" del panel de admin). Sin esta env var, no se escribe nada --
+# no rompe el uso standalone/manual de este script.
+STATS_FILE          = os.getenv("BOLETIN_STATS_FILE")
 
 _FORMATO_LOG = "%(asctime)s [%(levelname)s] %(message)s"
 
@@ -1278,6 +1284,16 @@ def main():
         f"reintentos={s['reintentos']} | "
         f"costo estimado=${_costo_estimado():.4f}"
     )
+    if STATS_FILE:
+        with open(STATS_FILE, "w", encoding="utf-8") as f:
+            json.dump({
+                "llamadas": s["llamadas"],
+                "tokens_input": s["tokens_input"],
+                "tokens_output": s["tokens_output"],
+                "tokens_cache_write": s["tokens_cache_write"],
+                "tokens_cache_read": s["tokens_cache_read"],
+                "costo_usd": _costo_estimado(),
+            }, f)
 
     if not todas_las_sociedades:
         print("\n[ADVERTENCIA] No se encontraron sociedades.")
