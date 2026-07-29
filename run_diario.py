@@ -523,6 +523,51 @@ def _enviar_resultado(resultado: dict, detalle_sociedades: str):
         log.exception("No se pudo enviar el mail de resultado (Resend).")
 
 
+def _notificar_backend(pendientes: dict):
+    """
+    Avisa al backend de la web que se cargaron boletines nuevos, para que
+    cruce sus actos contra las suscripciones de notificación de los usuarios
+    y mande los mails que correspondan (ver backend/src/notificaciones.ts en
+    el repo "WEB Info Boletin Oficial").
+
+    Se mandan solo los id_pdf, no la data extraída: ya está toda en Postgres
+    y el backend igual necesita hacer JOIN contra sociedades/actos/vinculos
+    para armar los links de los mails -- mandarla sería duplicar un contrato
+    a mantener en sync entre los dos repos.
+
+    En producción el contenedor de este job corre en la misma red de docker
+    compose que la web (--network app_default, ver deploy/job-diario.service),
+    así que le pega por el hostname interno del servicio y esto nunca sale a
+    internet ni pasa por Caddy.
+
+    Nunca levanta excepción: que la web esté caída no puede hacer fallar la
+    corrida (los datos ya se cargaron bien) ni disparar la alerta de fallo. Si
+    el POST se pierde, el cron de respaldo del backend lo cubre.
+    """
+    url = os.environ.get("BOLETIN_NOTIFICACIONES_URL")
+    token = os.environ.get("JOB_WEBHOOK_TOKEN")
+    if not url or not token:
+        log.warning(
+            "BOLETIN_NOTIFICACIONES_URL / JOB_WEBHOOK_TOKEN no configurados — "
+            "no se avisa al backend (las notificaciones quedan para su cron de respaldo)."
+        )
+        return
+    try:
+        import requests
+        resp = requests.post(
+            url,
+            headers={"X-Job-Token": token},
+            json={"boletines": [str(idb) for idb in pendientes.values()]},
+            timeout=15,
+        )
+        if resp.status_code >= 300:
+            log.error(f"El backend devolvió {resp.status_code} al avisarle: {resp.text[:500]}")
+        else:
+            log.info(f"Backend notificado de {len(pendientes)} boletín(es) para cruzar.")
+    except Exception:
+        log.exception("No se pudo avisar al backend de los boletines nuevos.")
+
+
 def _enviar_alerta_fallo(mensaje: str):
     api_key = os.environ.get("RESEND_API_KEY")
     to_addr = os.environ.get("ALERTA_EMAIL_TO")
@@ -619,6 +664,7 @@ def main():
                         enriquecido, resultado["nombres_normalizados_nuevas"]
                     )
                     _enviar_resultado(resultado, detalle)
+                _notificar_backend(pendientes)
 
         registrados_vacios = _registrar_pendientes_sin_datos(pendientes)
         if registrados_vacios:
