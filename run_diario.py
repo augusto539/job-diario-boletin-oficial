@@ -73,7 +73,7 @@ DEP_DIR = JOB_DIR / "dependencias_externas"
 sys.path.insert(0, str(JOB_DIR))
 sys.path.insert(0, str(DEP_DIR))
 
-from transformaciones import conectar
+from transformaciones import conectar, es_vacio
 import cargar_incremental
 # Deshabilitado a propósito (ver bloque comentado en _enriquecer/main más
 # abajo): la descarga+parseo de los padrones ARCA se va a mover a un job
@@ -382,6 +382,147 @@ def _actualizar_heartbeat(ok: bool, detalle):
     )
 
 
+def _calcular_resultado_corrida(pendientes: dict) -> dict | None:
+    """
+    Números para el mail de resultado (ver _enviar_resultado): sociedades y
+    personas nuevas, y actualizaciones (sociedades ya existentes con un
+    acto nuevo + personas ya existentes con un vínculo nuevo). Mismo truco
+    que usa "Últimos datos cargados" en el panel de admin: procesar_boletin()
+    (cargar_incremental.py) carga cada boletín en una sola transacción, y
+    Postgres fija now()/created_at al inicio de la transacción -- así que
+    todas las filas creadas al cargar un boletín comparten el mismo
+    created_at exacto que el boletín, sin necesidad de heurísticas de fecha.
+    """
+    ids = [str(idb) for idb in pendientes.values()]
+    if not ids:
+        return None
+    conn = conectar()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            WITH boletines_corrida AS (
+                SELECT id, created_at FROM boletines WHERE id_pdf = ANY(%s)
+            )
+            SELECT
+              (SELECT count(*) FROM sociedades s
+                 JOIN boletines_corrida bc ON s.created_at = bc.created_at),
+              (SELECT count(*) FROM personas_fisicas p
+                 JOIN boletines_corrida bc ON p.created_at = bc.created_at),
+              (SELECT count(DISTINCT s.id) FROM actos a
+                 JOIN boletines_corrida bc ON bc.id = a.boletin_id
+                 JOIN sociedades s ON s.id = a.sociedad_id
+                 WHERE s.created_at <> bc.created_at),
+              (SELECT count(DISTINCT v.persona_id) FROM vinculos v
+                 JOIN actos a ON a.id = v.acto_alta_id
+                 JOIN boletines_corrida bc ON bc.id = a.boletin_id
+                 JOIN personas_fisicas p ON p.id = v.persona_id
+                 WHERE p.created_at <> bc.created_at)
+            """,
+            (ids,),
+        )
+        soc_nuevas, per_nuevas, soc_actualizadas, per_actualizadas = cur.fetchone()
+
+        cur.execute(
+            """
+            WITH boletines_corrida AS (
+                SELECT id, created_at FROM boletines WHERE id_pdf = ANY(%s)
+            )
+            SELECT s.nombre_normalizado
+            FROM sociedades s JOIN boletines_corrida bc ON s.created_at = bc.created_at
+            ORDER BY s.nombre
+            """,
+            (ids,),
+        )
+        nombres_normalizados_nuevas = [r[0] for r in cur.fetchall()]
+
+        return {
+            "sociedades_nuevas": soc_nuevas,
+            "personas_nuevas": per_nuevas,
+            "actualizaciones": soc_actualizadas + per_actualizadas,
+            "nombres_normalizados_nuevas": nombres_normalizados_nuevas,
+        }
+    finally:
+        conn.close()
+
+
+def _detalle_sociedades_nuevas(enriquecido_path: Path, nombres_normalizados: list) -> str:
+    """
+    Arma el bloque de texto con el detalle de las sociedades nuevas para el
+    mail de resultado, con los mismos campos que extraer_sociedades.py
+    imprime por consola al terminar (ver el bloque "RESULTADO: N
+    sociedad(es) extraida(s)" ahí) -- se leen del CSV enriquecido en vez de
+    reconstruirlos desde la base porque "Nombres de los socios"/
+    "Profesiones de los socios" no quedan como texto plano en ningún lado
+    de Postgres (son relaciones vía vinculos/personas_fisicas).
+    """
+    if not nombres_normalizados or not enriquecido_path.exists():
+        return ""
+    df = pd.read_csv(enriquecido_path)
+    if "Nombre normalizado" not in df.columns:
+        return ""
+    # keep="first": si una sociedad tuvo más de un acto el mismo día, alcanza
+    # con mostrarla una vez.
+    df_nuevas = df[df["Nombre normalizado"].isin(nombres_normalizados)].drop_duplicates(
+        subset="Nombre normalizado", keep="first"
+    )
+
+    bloques = []
+    for _, row in df_nuevas.iterrows():
+        lineas = [
+            f"{row['Nombre de la sociedad']}",
+            f"    Tipo:    {row['Tipo de sociedad']}",
+            f"    Fecha:   {row['Fecha del acto']}",
+            f"    Capital: {row['Capital inicial']}",
+            f"    Acto:    {row['Tipo de acto']}",
+        ]
+        if not es_vacio(row.get("Nombres de los socios")):
+            lineas.append(f"    Nombres: {row['Nombres de los socios']}")
+        if not es_vacio(row.get("Profesiones de los socios")):
+            lineas.append(f"    Profs:   {row['Profesiones de los socios']}")
+        if not es_vacio(row.get("Objeto social")):
+            lineas.append(f"    Objeto:  {row['Objeto social']}")
+        bloques.append("\n".join(lineas))
+
+    return "\n\n".join(bloques)
+
+
+def _enviar_resultado(resultado: dict, detalle_sociedades: str):
+    api_key = os.environ.get("RESEND_API_KEY")
+    to_addr = os.environ.get("ALERTA_EMAIL_TO")
+    from_addr = os.environ.get("ALERTA_EMAIL_FROM", "Job Diario <no-responder@ingcome.com.ar>")
+    if not api_key or not to_addr:
+        log.warning("RESEND_API_KEY / ALERTA_EMAIL_TO no configurados — no se envía el mail de resultado.")
+        return
+    cuerpo = (
+        f"Sociedades nuevas: {resultado['sociedades_nuevas']}\n"
+        f"Personas físicas nuevas: {resultado['personas_nuevas']}\n"
+        f"Actualizaciones (sociedades con acto nuevo + personas con vínculo nuevo): "
+        f"{resultado['actualizaciones']}\n"
+    )
+    if detalle_sociedades:
+        cuerpo += f"\nSociedades nuevas:\n{'=' * 60}\n\n{detalle_sociedades}\n"
+    try:
+        import requests
+        resp = requests.post(
+            "https://api.resend.com/emails",
+            headers={"Authorization": f"Bearer {api_key}"},
+            json={
+                "from": from_addr,
+                "to": [to_addr],
+                "subject": "[Boletín Oficial] Resultado del job diario",
+                "text": cuerpo,
+            },
+            timeout=15,
+        )
+        if resp.status_code >= 300:
+            log.error(f"Resend devolvió {resp.status_code}: {resp.text}")
+        else:
+            log.info("Mail de resultado enviado.")
+    except Exception:
+        log.exception("No se pudo enviar el mail de resultado (Resend).")
+
+
 def _enviar_alerta_fallo(mensaje: str):
     api_key = os.environ.get("RESEND_API_KEY")
     to_addr = os.environ.get("ALERTA_EMAIL_TO")
@@ -470,6 +611,14 @@ def main():
             enriquecido = _enriquecer(extraido, staging_dir)
             resumen = cargar_incremental.cargar(enriquecido)
             log.info(f"Carga completa: {resumen}")
+
+            if resumen.get("procesados", 0) > 0:
+                resultado = _calcular_resultado_corrida(pendientes)
+                if resultado is not None:
+                    detalle = _detalle_sociedades_nuevas(
+                        enriquecido, resultado["nombres_normalizados_nuevas"]
+                    )
+                    _enviar_resultado(resultado, detalle)
 
         registrados_vacios = _registrar_pendientes_sin_datos(pendientes)
         if registrados_vacios:
