@@ -5,12 +5,17 @@
 - El servidor ya corre el `docker-compose.prod.yml` del repo "WEB Info
   Boletin Oficial" (Postgres + app + Caddy), con schema y datos migrados.
 - Docker instalado en el host (ya lo está, lo usa la app web).
-- Login a `ghcr.io` con permiso de lectura de paquetes del repo
-  `job-diario-boletin-oficial` (puede ser el mismo patrón de token que ya
-  usa el deploy de la app web, o un PAT de solo-lectura nuevo):
-  ```bash
-  echo "$GHCR_TOKEN" | docker login ghcr.io -u <tu-usuario-github> --password-stdin
-  ```
+- **NO hace falta hacer `docker login ghcr.io`**, y conviene NO hacerlo: el
+  paquete `job-diario-boletin-oficial` es público, así que el pull anónimo
+  funciona. Peor todavía, una credencial guardada de `ghcr.io` que después
+  vence hace fallar el pull con `denied` aunque el paquete sea público
+  (Docker prioriza la credencial por sobre el acceso anónimo). Eso rompió el
+  job tres veces en 2026 — la credencial era un token efímero de Actions
+  (`ghs_...`) ya expirado. Por eso `job-diario.service` pullea con
+  `--config /opt/job-diario/docker-anon`, un directorio de config vacío que
+  se crea en el paso 1 de la instalación: así el pull ignora
+  `~/.docker/config.json` por completo y da igual si alguna vez aparece una
+  credencial ahí.
 
 **No hace falta clonar este repo al servidor** — todo el código vive
 horneado en la imagen (`ghcr.io/augusto539/job-diario-boletin-oficial`),
@@ -21,8 +26,11 @@ carpeta que arman el trigger (systemd) y la config.
 ## Instalación
 
 ```bash
-# 1. Carpetas del servidor
+# 1. Carpetas del servidor. "docker-anon" queda VACÍA a propósito: es el
+#    --config del pull de job-diario.service, para que ignore cualquier
+#    credencial de ghcr.io guardada (ver Prerrequisitos).
 sudo mkdir -p /opt/job-diario/data/PDFs/boletines
+sudo mkdir -p /opt/job-diario/docker-anon
 sudo chown -R $(whoami) /opt/job-diario
 
 # 2. Confirmar el nombre real de la red de docker compose de la app web
@@ -46,10 +54,10 @@ scp "deploy/alerta_fallo_systemd.sh" usuario@servidor:/opt/job-diario/alerta_fal
 #    original en vez de seguir desde la última conocida.
 scp "PDFs/boletines/ids_boletines.json" usuario@servidor:/opt/job-diario/data/PDFs/boletines/
 
-# 5. Login a ghcr.io (ver Prerrequisitos) y traer la imagen una vez a mano,
-#    para validar que el login/red/credenciales están bien antes de
-#    instalar el timer.
-docker pull ghcr.io/augusto539/job-diario-boletin-oficial:latest
+# 5. Traer la imagen una vez a mano para validar red/registry antes de
+#    instalar el timer. Con --config (igual que el service) para no depender
+#    de credenciales; sin login, el paquete es público.
+docker --config /opt/job-diario/docker-anon pull ghcr.io/augusto539/job-diario-boletin-oficial:latest
 
 # 6. Instalar las 3 units de systemd
 sudo cp deploy/job-diario.service /etc/systemd/system/

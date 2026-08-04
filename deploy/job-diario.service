@@ -21,16 +21,31 @@ OnFailure=job-diario-alerta-fallo.service
 
 [Service]
 Type=oneshot
-# Corre como el mismo usuario que hizo "docker login ghcr.io" (ver
-# deploy/README.md) — si corriera como root (default de una system unit sin
-# User=), no tendría esas credenciales guardadas y el pull fallaría con
-# "unauthorized". Ajustar si el usuario SSH real no es "ubuntu".
+# Usuario no-root, para no correr docker con privilegios de más. Ya NO depende
+# de que este usuario tenga credenciales de ghcr.io guardadas — al contrario:
+# el pull de abajo las ignora a propósito (ver el comentario de ExecStartPre).
+# Ajustar si el usuario SSH real no es "ubuntu".
 User=ubuntu
 EnvironmentFile=/opt/job-diario/.env
 # Trae la imagen más reciente antes de cada corrida — así un push a main del
 # repo (que dispara .github/workflows/build.yml) queda disponible solo, sin
 # tener que reinstalar nada acá.
-ExecStartPre=/usr/bin/docker pull ghcr.io/augusto539/job-diario-boletin-oficial:latest
+#
+# --config apunta a un directorio de config de Docker VACÍO a propósito: el
+# paquete de GHCR es público, así que el pull anónimo funciona, pero si en
+# ~/.docker/config.json hay una credencial guardada de ghcr.io, Docker la
+# manda igual y el registry responde "denied" cuando está vencida. Eso rompió
+# el job tres veces (29/7, 3/8 y 4/8 de 2026): la credencial que había era un
+# token efímero de GitHub Actions (ghs_...) ya expirado. "docker logout
+# ghcr.io" lo arregla en el momento pero no evita que vuelva a aparecer;
+# ignorar el archivo entero sí. El directorio tiene que existir y pertenecer
+# al usuario de User= (ver deploy/README.md).
+#
+# El "-" adelante hace que systemd NO aborte la corrida si el pull falla (por
+# ejemplo si GHCR está caído): en ese caso el job corre con la imagen ya
+# cacheada, que es muchísimo mejor que perder el boletín del día. Si el pull
+# falla, queda igual registrado en el journal.
+ExecStartPre=-/usr/bin/docker --config /opt/job-diario/docker-anon pull ghcr.io/augusto539/job-diario-boletin-oficial:latest
 # Techo duro de recursos: el servidor es una VM.Standard.E2.1.Micro
 # (956Mi RAM totales, compartida con postgres/app/caddy de la web) — sin
 # esto, una corrida que se va de mandíbula (ej. catch-up con muchos
