@@ -1,0 +1,18 @@
+# /etc/systemd/system/job-diario-trigger.path
+#
+# Puente para el botón "Lanzar job diario" del panel admin (repo "WEB Info
+# Boletin Oficial", backend/src/admin.ts, POST /api/admin/job-diario/lanzar):
+# ese contenedor no tiene Docker socket ni SSH al host, así que no puede
+# arrancar job-diario.service directo -- en cambio, escribe un archivo en
+# /opt/job-diario/trigger/ (bind-mounteado en el contenedor de la app, ver
+# docker-compose.prod.yml del otro repo), y este .path unit lo detecta acá
+# en el host y dispara job-diario-trigger.service, que arranca el job de
+# verdad y borra el archivo.
+[Unit]
+Description=Detecta el archivo trigger del botón manual del panel admin
+
+[Path]
+PathExists=/opt/job-diario/trigger/lanzar
+
+[Install]
+WantedBy=multi-user.target

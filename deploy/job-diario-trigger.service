@@ -1,0 +1,13 @@
+# /etc/systemd/system/job-diario-trigger.service
+#
+# Disparado por job-diario-trigger.path cuando aparece el archivo trigger.
+# Arranca el job de verdad y borra el archivo -- si job-diario.service ya
+# está corriendo (activating), systemd deduplica el "start" solo, no se
+# queda una segunda corrida en paralelo.
+[Unit]
+Description=Arranca job-diario.service a pedido del panel admin y borra el trigger
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl start job-diario.service
+ExecStartPost=/usr/bin/rm -f /opt/job-diario/trigger/lanzar
