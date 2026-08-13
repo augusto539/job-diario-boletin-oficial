@@ -23,6 +23,7 @@ import json
 import logging
 import os
 import re
+import resource
 import sys
 import threading
 import time
@@ -81,6 +82,17 @@ _stats_lock = threading.Lock()
 def _fmt_tiempo(segundos: float) -> str:
     m, s = divmod(int(segundos), 60)
     return f"{m}m {s:02d}s" if m else f"{s}s"
+
+def _rss_mb() -> float:
+    """Pico de RSS del proceso hasta este punto, en MB (ru_maxrss es KB en
+    Linux -- el contenedor del job corre en Linux, no hace falta contemplar
+    la variante en bytes de macOS acá). Usado para instrumentar los pasos de
+    carga de padrones ARCA (ver _cargar_registro_nacional/_cargar_padron_cuits)
+    después de que uno de ellos, sin ningún cambio de código ni de tamaño de
+    archivo, se colgó tres días seguidos (10-12/08/2026) hasta tumbar el host
+    -- con esto, la próxima degradación similar queda en el log en vez de
+    quedar en silencio hasta que el timeout de systemd mate el contenedor."""
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
 
 def _costo_estimado() -> float:
     """Precios Haiku: input $1/M, output $5/M, cache_write $0.25/M, cache_read $0.10/M."""
@@ -456,7 +468,8 @@ def _cargar_registro_nacional() -> dict | None:
         )
         return None
 
-    logging.info(f"Cargando Registro Nacional de Sociedades: {REGISTRO_PATH.name} ...")
+    logging.info(f"Cargando Registro Nacional de Sociedades: {REGISTRO_PATH.name} ... (RSS {_rss_mb():.0f} MB)")
+    t0 = time.time()
     df_r = pd.read_csv(REGISTRO_PATH, dtype={"cuit": str})
 
     lookup: dict[str, list[dict]] = {}
@@ -470,7 +483,10 @@ def _cargar_registro_nacional() -> dict | None:
             })
         lookup[norm] = [{"cuit": cuit, "actividades": acts} for cuit, acts in por_cuit.items()]
 
-    logging.info(f"  {df_r['cuit'].nunique():,} sociedades cargadas en memoria.")
+    logging.info(
+        f"  {df_r['cuit'].nunique():,} sociedades cargadas en memoria "
+        f"({_fmt_tiempo(time.time() - t0)}, RSS pico {_rss_mb():.0f} MB)."
+    )
     return lookup
 
 
@@ -523,7 +539,7 @@ def _cruzar_registro_nacional(df: pd.DataFrame, nombres_norm: pd.Series, lookup:
 def _cargar_padron_cuits() -> dict | None:
     """
     Carga 'Padrón sociedades.csv' (condición tributaria AFIP) y devuelve un
-    lookup exacto por CUIT: { cuit (str) → fila (dict) }.
+    lookup exacto por CUIT: { cuit (str) → (ganancias, iva, empleador) }.
     Retorna None si el archivo no existe.
     """
     if not PADRON_PATH.exists():
@@ -534,10 +550,26 @@ def _cargar_padron_cuits() -> dict | None:
         )
         return None
 
-    logging.info(f"Cargando Padrón de Contribuyentes: {PADRON_PATH.name} ...")
-    df_p = pd.read_csv(PADRON_PATH, dtype=str).fillna("")
-    lookup = df_p.set_index("cuit").to_dict("index")
-    logging.info(f"  {len(df_p):,} personas jurídicas cargadas en memoria.")
+    logging.info(f"Cargando Padrón de Contribuyentes: {PADRON_PATH.name} ... (RSS {_rss_mb():.0f} MB)")
+    t0 = time.time()
+    # Antes: pd.read_csv(...).set_index("cuit").to_dict("index") -- levantaba
+    # las 6 columnas del CSV y armaba 534k dicts (uno por fila), un patrón
+    # conocido por ser pesado en CPU/memoria en pandas. Solo se usan 3 de las
+    # 6 columnas (ganancias/iva/empleador, ver _cruzar_padron_cuits) y una
+    # tupla por fila pesa bastante menos que un dict -- esto colgó el
+    # contenedor (limitado a 0.5 CPU) y arrastró a todo el host productivo el
+    # 10-12/08/2026, con un CSV que no había cambiado de tamaño.
+    df_p = pd.read_csv(PADRON_PATH, dtype=str, usecols=["cuit", "ganancias", "iva", "empleador"]).fillna("")
+    lookup = {
+        cuit: (ganancias, iva, empleador)
+        for cuit, ganancias, iva, empleador in zip(
+            df_p["cuit"], df_p["ganancias"], df_p["iva"], df_p["empleador"]
+        )
+    }
+    logging.info(
+        f"  {len(df_p):,} personas jurídicas cargadas en memoria "
+        f"({_fmt_tiempo(time.time() - t0)}, RSS pico {_rss_mb():.0f} MB)."
+    )
     return lookup
 
 
@@ -556,9 +588,10 @@ def _cruzar_padron_cuits(df: pd.DataFrame, cuits: pd.Series, lookup: dict) -> pd
     for cuit in cuits:
         fila = lookup.get(cuit) if cuit else None
         if fila is not None:
-            ganancias_col.append(fila.get("ganancias", ""))
-            iva_col.append(fila.get("iva", ""))
-            empleador_col.append(fila.get("empleador", ""))
+            ganancias, iva, empleador = fila
+            ganancias_col.append(ganancias)
+            iva_col.append(iva)
+            empleador_col.append(empleador)
             match_col.append("encontrado")
         else:
             ganancias_col.append(""); iva_col.append(""); empleador_col.append("")
