@@ -46,6 +46,17 @@ EnvironmentFile=/opt/job-diario/.env
 # cacheada, que es muchísimo mejor que perder el boletín del día. Si el pull
 # falla, queda igual registrado en el journal.
 ExecStartPre=-/usr/bin/docker --config /opt/job-diario/docker-anon pull ghcr.io/augusto539/job-diario-boletin-oficial:latest
+# Defensa contra corridas huérfanas: el 13/08/2026 un contenedor de una
+# corrida anterior quedó colgado (bloqueado en I/O, sin responder al SIGKILL
+# que le mandó TimeoutStartSec de la corrida que sí terminaba a tiempo -- el
+# "docker run" en foreground de ExecStart es lo que systemd mata, no
+# necesariamente el contenedor real si quedó en un estado que no atiende
+# señales) y bloqueó el nombre "job-diario-run" para TODAS las corridas
+# siguientes (--name ya en uso), incluida la del cron normal del día
+# siguiente -- cada intento fallaba en segundos por el conflicto de nombre,
+# disparando el mail de OnFailure= cada vez. "-" adelante para no abortar si
+# no hay nada que limpiar (caso normal, container no existe).
+ExecStartPre=-/usr/bin/docker rm -f job-diario-run
 # Techo duro de recursos: el servidor es una VM.Standard.E2.1.Micro
 # (956Mi RAM totales, compartida con postgres/app/caddy de la web) — sin
 # esto, una corrida que se va de mandíbula (ej. catch-up con muchos
@@ -86,12 +97,40 @@ ExecStart=/usr/bin/docker run --rm \
   -v /opt/job-diario/data:/app/data-runtime \
   ghcr.io/augusto539/job-diario-boletin-oficial:latest
 # Si por lo que sea la corrida se cuelga (red, API lenta), no dejar el
-# contenedor corriendo para siempre — cortar y que se note. Vuelto a un
-# valor de operación normal ya terminado el catch-up puntual (que usó 6h/
-# 21600s): las corridas normales (1 PDF, padrones ya cacheados) tardan
-# ~3 minutos: 10 minutos da margen de sobra sin dejar un cuelgue colgado
-# todo el día.
-TimeoutStartSec=600
+# contenedor corriendo para siempre — cortar y que se note.
+#
+# Subido de 600s a 1800s el 13/08/2026, tras encontrar que 10 minutos ya no
+# alcanzaban y el job venía fallando TODOS los días desde el 11/08 sin cargar
+# un solo dato nuevo. El presupuesto de TimeoutStartSec cubre la unidad
+# ENTERA (ExecStartPre del pull incluido), no solo la corrida:
+#
+#   06/08 (última OK): pull + extracción 2m51 + enriquecimiento 1m18 +
+#                      carga/mail/limpieza  = 8m 05s total  → entraba en 600s
+#                      con ~2 min de margen.
+#   10/08: extracción 5m58  → timeout
+#   11/08: extracción 6m34, total ~11m 40s → timeout (alcanzó a completar de
+#          casualidad, el heartbeat se escribió 7s después del SIGKILL)
+#   13/08: extracción 9m20 (9 llamadas a Claude, boletín de 1.1MB) → el
+#          timeout la mató a los 600s EXACTOS, con el extraido_tmp.xlsx recién
+#          generado y sin llegar al enriquecimiento ni a la carga en la base.
+#
+# El costo de quedarse corto no es solo perder el día: la extracción ya gastó
+# la plata en la API (~$0.15 por corrida) y el PDF no se marca como cargado,
+# así que al día siguiente se vuelve a extraer TODO desde cero y se vuelve a
+# pagar, sin que entre un solo dato. Con BATCH_SIZE=1 el trabajo por corrida
+# está acotado (1 PDF), así que un techo generoso no puede degenerar en una
+# corrida infinita: 1800s son ~2,5x el peor caso medido, y siguen estando muy
+# por debajo de las 24h del próximo disparo del timer.
+TimeoutStartSec=1800
+# Red de seguridad del timeout: systemd le manda SIGKILL al cliente
+# "docker run" de ExecStart, pero eso NO mata al contenedor -- el daemon lo
+# sigue corriendo, huérfano, ocupando el --name. Pasó el 13/08/2026: el
+# contenedor quedó 54 minutos vivo después del timeout y bloqueó por conflicto
+# de nombre todas las corridas siguientes (incluido el botón manual del panel
+# admin, que además entró en loop de reintentos y mandó 100+ mails de alerta).
+# Esto lo limpia pase lo que pase; el ExecStartPre de más arriba cubre el caso
+# de que ni esto llegue a correr.
+ExecStopPost=-/usr/bin/docker rm -f job-diario-run
 
 [Install]
 WantedBy=multi-user.target

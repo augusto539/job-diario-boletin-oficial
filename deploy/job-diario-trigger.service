@@ -1,13 +1,23 @@
 # /etc/systemd/system/job-diario-trigger.service
 #
 # Disparado por job-diario-trigger.path cuando aparece el archivo trigger.
-# Arranca el job de verdad y borra el archivo -- si job-diario.service ya
-# está corriendo (activating), systemd deduplica el "start" solo, no se
-# queda una segunda corrida en paralelo.
+# Arranca el job de verdad y borra el archivo.
+#
+# BUG corregido el 13/08/2026: la versión original tenía ExecStart=systemctl
+# start job-diario.service + ExecStartPost=rm del trigger -- pero
+# ExecStartPost NO corre si ExecStart termina en error, y "systemctl start"
+# devuelve error si LA UNIDAD que arrancó terminó fallando (no solo si el
+# comando en sí no pudo ejecutarse). Un contenedor "job-diario-run" huérfano
+# (ver comentario de --rm en job-diario.service) bloqueaba el nombre y hacía
+# fallar cada intento en segundos -- como el trigger nunca se borraba, el
+# .path volvía a dispararse de inmediato, generando un loop de reintentos
+# cada ~10s que mandó más de 100 mails de alerta (OnFailure= de
+# job-diario.service) en menos de una hora. Ahora el borrado corre SIEMPRE,
+# pase lo que pase con el "systemctl start" (el "; true" al final evita que
+# el propio wrapper falle y quede reintentando el trigger service en sí).
 [Unit]
 Description=Arranca job-diario.service a pedido del panel admin y borra el trigger
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/systemctl start job-diario.service
-ExecStartPost=/usr/bin/rm -f /opt/job-diario/trigger/lanzar
+ExecStart=/bin/sh -c '/usr/bin/systemctl start job-diario.service; rm -f /opt/job-diario/trigger/lanzar; true'
