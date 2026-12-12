@@ -8,6 +8,7 @@ Modo de uso:
   - TEST_MODE = False  → procesa todos los PDFs de la carpeta boletines/
 """
 
+import gc
 import json
 import logging
 import os
@@ -909,43 +910,105 @@ def extraer_datos_claude(bloques: list[str], fecha_boletin: str, id_boletin: str
 
 # ── Procesamiento de PDF ───────────────────────────────────────────────────────
 
+# Páginas que se leen por cada apertura del PDF (ver leer_texto_pdf).
+PAGINAS_POR_VENTANA = 20
+
+
+def leer_texto_pdf(ruta_pdf: str) -> str | None:
+    """
+    Devuelve el texto de TODAS las páginas del PDF con un techo de memoria
+    constante, o None si el PDF no se puede abrir.
+
+    Genérico a propósito (no sabe nada de CONTRATOS SOCIALES): la extracción
+    de cualquier otra sección del boletín puede reusarlo tal cual.
+
+    POR QUÉ EN VENTANAS Y NO DE UNA SOLA PASADA
+    pdfplumber cachea, por cada Page que se toca, los objetos de bajo nivel
+    que sacó del content-stream (chars, lines, rects, curves). Con UN solo
+    pdfplumber.open() vivo sobre todo el documento esa caché no se libera
+    nunca, así que el RSS crece de forma lineal con la cantidad de páginas:
+    ~5-7 MB por página, medido sobre boletines reales.
+
+    Con boletines de 1-5 páginas eso era invisible. Desde el 27/08/2026 el BO
+    de Mendoza pasó a publicar la edición completa (decretos, resoluciones y
+    sumarios administrativos en el mismo PDF): 137-236 páginas por día. El
+    proceso pasó de ~300 MB a más de 1 GB, por encima del --memory del
+    contenedor, y la VM (956Mi en total, compartida con Postgres/web) entraba
+    en swap-thrashing: la extracción tardaba MÁS DE 30 MINUTOS y moría por
+    TimeoutStartSec, todos los días, sin cargar un solo dato entre el 26/08 y
+    el 11/09. Lo desproporcionado del cuadro: de esas 196 páginas la sección
+    útil son 47 KB de 751 KB (6%), 13 bloques, apenas 7 llamadas a Claude --
+    el cuello de botella era 100% el parseo, nunca la API.
+
+    Reabrir el PDF cada PAGINAS_POR_VENTANA páginas (+ flush_cache() por
+    página + gc.collect() por ventana) deja el RSS plano. Medido sobre el
+    boletín del 27/08/2026 (196 páginas):
+
+        de una pasada : crece sin techo (OOM antes de la pág. 120), >30 min
+        en ventanas   : 137 MB constantes, ~70 s
+
+    El texto devuelto es idéntico al de la lectura de una sola pasada: la
+    ventana es solo de E/S, no cambia qué se extrae ni cómo se une.
+    """
+    try:
+        with pdfplumber.open(ruta_pdf) as pdf:
+            total = len(pdf.pages)
+    except Exception as e:
+        logging.error(f"Error leyendo {Path(ruta_pdf).name}: {e}")
+        return None
+
+    partes_texto: list[str] = []
+    paginas_rotas: list[int] = []
+
+    for desde in range(0, total, PAGINAS_POR_VENTANA):
+        hasta = min(desde + PAGINAS_POR_VENTANA, total)
+        try:
+            with pdfplumber.open(ruta_pdf) as pdf:
+                for nro in range(desde + 1, hasta + 1):
+                    page = pdf.pages[nro - 1]
+                    # Página por página con try/except: algunos boletines traen
+                    # UNA página con el content-stream mal formado que hace que
+                    # pdfminer tire "'int'/'float'/'PSLiteral' object is not
+                    # iterable". Si se extrae todo de una sola vez, esa única
+                    # página corrupta aborta el boletín ENTERO y se pierden
+                    # todas sus sociedades (pasó con 12 boletines de 2019-2021).
+                    # Aislando cada página salteamos solo la rota y conservamos
+                    # el resto (la sección buscada casi siempre está en otra
+                    # página y se recupera intacta).
+                    try:
+                        partes_texto.append(page.extract_text() or "")
+                    except Exception:
+                        paginas_rotas.append(nro)
+                        partes_texto.append("")
+                    finally:
+                        page.flush_cache()
+        except Exception as e:
+            logging.error(f"Error leyendo {Path(ruta_pdf).name}: {e}")
+            return None
+        gc.collect()
+
+    if paginas_rotas:
+        logging.warning(
+            f"  {Path(ruta_pdf).name}: {len(paginas_rotas)} página(s) "
+            f"ilegibles salteadas (pág. {paginas_rotas}); se procesa el resto."
+        )
+
+    # "\n" (no ""): page.extract_text() no siempre termina en salto de línea,
+    # así que unir sin separador pega la última línea de una página con la
+    # primera de la siguiente sin espacio. Eso confundía a limpiar_encabezados
+    # (el regex de encabezado de página terminaba comiéndose contenido real
+    # del bloque siguiente al no encontrar un \n donde esperaba cortar).
+    return "\n".join(partes_texto)
+
+
 def extraer_bloques_seccion(ruta_pdf: str) -> list[str]:
     """
     Lee el PDF, detecta la sección CONTRATOS SOCIALES y devuelve la lista de
     bloques (*) crudos. Devuelve [] si no hay sección o no se puede leer.
     Compartido por el path en tiempo real y el de Batch API.
     """
-    try:
-        partes_texto = []
-        paginas_rotas = []
-        with pdfplumber.open(ruta_pdf) as pdf:
-            for nro, page in enumerate(pdf.pages, start=1):
-                # Página por página con try/except: algunos boletines traen UNA
-                # página con el content-stream mal formado que hace que pdfminer
-                # tire "'int'/'float'/'PSLiteral' object is not iterable". Si se
-                # extrae todo de una sola vez, esa única página corrupta aborta el
-                # boletín ENTERO y se pierden todas sus sociedades (pasó con 12
-                # boletines de 2019-2021). Aislando cada página salteamos solo la
-                # rota y conservamos el resto (la sección CONTRATOS SOCIALES casi
-                # siempre está en otra página y se recupera intacta).
-                try:
-                    partes_texto.append(page.extract_text() or "")
-                except Exception as e_pag:
-                    paginas_rotas.append(nro)
-                    partes_texto.append("")
-        # "\n" (no ""): page.extract_text() no siempre termina en salto de línea,
-        # así que unir sin separador pega la última línea de una página con la
-        # primera de la siguiente sin espacio. Eso confundía a limpiar_encabezados
-        # (el regex de encabezado de página terminaba comiéndose contenido real
-        # del bloque siguiente al no encontrar un \n donde esperaba cortar).
-        texto = "\n".join(partes_texto)
-        if paginas_rotas:
-            logging.warning(
-                f"  {Path(ruta_pdf).name}: {len(paginas_rotas)} página(s) "
-                f"ilegibles salteadas (pág. {paginas_rotas}); se procesa el resto."
-            )
-    except Exception as e:
-        logging.error(f"Error leyendo {Path(ruta_pdf).name}: {e}")
+    texto = leer_texto_pdf(ruta_pdf)
+    if texto is None:
         return []
 
     if "CONTRATOS SOCIALES" not in texto:
