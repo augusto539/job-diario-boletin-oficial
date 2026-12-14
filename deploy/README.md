@@ -114,7 +114,7 @@ sudo systemctl start job-diario.service
 
 ## Notas
 
-- El horario del `.timer` (15:30 UTC = 12:30 hora Mendoza) asume que la
+- El horario del `.timer` (09:30 UTC = 06:30 hora Mendoza) asume que la
   instancia tiene el reloj en UTC — confirmar con `timedatectl` y ajustar
   `OnCalendar` si no es así.
 - `--network app_default` en `job-diario.service` asume que el

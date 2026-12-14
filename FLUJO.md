@@ -28,7 +28,7 @@ histórico — y borra al final todo lo que ya no hace falta.
 
 ```mermaid
 flowchart TD
-    trigger["systemd timer\n(~12:30 hs Mendoza, después\nde que suele publicar el Boletín)"]
+    trigger["systemd timer\n(~06:30 hs Mendoza, con la edición\ndel día ya publicada)"]
     trigger --> descarga
 
     subgraph paso1 [" 1. Descarga del Boletín "]

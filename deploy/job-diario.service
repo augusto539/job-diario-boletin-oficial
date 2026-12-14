@@ -27,6 +27,18 @@ Type=oneshot
 # Ajustar si el usuario SSH real no es "ubuntu".
 User=ubuntu
 EnvironmentFile=/opt/job-diario/.env
+# Pausa desde el panel admin (repo "WEB Info Boletin Oficial", tabla
+# "Procesos automáticos", backend/src/procesos.ts): si existe
+# /opt/job-diario/trigger/pausado, la corrida se saltea -- salvo que también
+# exista "lanzar", o sea que la pidió el botón "Ejecutar" del panel
+# (job-diario-trigger.service borra "lanzar" recién cuando termina el start).
+# Que ExecCondition falle NO es un fallo de la unit: no dispara OnFailure=
+# (no manda mail), solo queda en el journal como "condition failed".
+# El "+" la corre como root: User=ubuntu no puede leer esa carpeta
+# (pertenece al usuario del contenedor de la app, 100:101, modo 750), y sin
+# permiso "test -e" daría falso siempre -- la pausa no funcionaría nunca.
+ExecCondition=+/bin/sh -c 'test ! -e /opt/job-diario/trigger/pausado || test -e /opt/job-diario/trigger/lanzar'
+
 # Trae la imagen más reciente antes de cada corrida — así un push a main del
 # repo (que dispara .github/workflows/build.yml) queda disponible solo, sin
 # tener que reinstalar nada acá.

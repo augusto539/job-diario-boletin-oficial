@@ -1,7 +1,7 @@
 # /etc/systemd/system/job-diario-trigger.path
 #
 # Puente para el botón "Lanzar job diario" del panel admin (repo "WEB Info
-# Boletin Oficial", backend/src/admin.ts, POST /api/admin/job-diario/lanzar):
+# Boletin Oficial", backend/src/procesos.ts, POST /api/admin/procesos/job_diario/ejecutar):
 # ese contenedor no tiene Docker socket ni SSH al host, así que no puede
 # arrancar job-diario.service directo -- en cambio, escribe un archivo en
 # /opt/job-diario/trigger/ (bind-mounteado en el contenedor de la app, ver
