@@ -7,6 +7,11 @@
 # solo necesita curl.
 set -eu
 
+# Unidad que falló: la pasa como argumento la unit de alerta
+# (job-semanal-arca-alerta-fallo.service pasa "job-semanal-arca.service").
+# Sin argumento, job-diario.service, como siempre.
+UNIDAD="${1:-job-diario.service}"
+
 if [ -z "${RESEND_API_KEY:-}" ] || [ -z "${ALERTA_EMAIL_TO:-}" ]; then
     echo "alerta_fallo_systemd.sh: RESEND_API_KEY/ALERTA_EMAIL_TO no configurados, no se manda mail." >&2
     exit 0
@@ -21,7 +26,7 @@ curl -fsS -X POST "https://api.resend.com/emails" \
 {
   "from": "${FROM}",
   "to": ["${ALERTA_EMAIL_TO}"],
-  "subject": "[Boletin Oficial] job-diario.service termino en fallo (systemd)",
-  "text": "job-diario.service disparo OnFailure: el proceso probablemente murio antes de mandar su propia alerta (timeout o crash del interprete). Ver: journalctl -u job-diario.service --since -1h"
+  "subject": "[Boletin Oficial] ${UNIDAD} termino en fallo (systemd)",
+  "text": "${UNIDAD} disparo OnFailure: el proceso probablemente murio antes de mandar su propia alerta (timeout, OOM o crash del interprete). Ver: journalctl -u ${UNIDAD} --since -1h"
 }
 JSON

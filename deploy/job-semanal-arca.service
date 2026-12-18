@@ -1,0 +1,54 @@
+[Unit]
+Description=Job semanal - padrones ARCA y Registro Nacional de Sociedades (contenedor)
+# Misma imagen que el job diario, otro comando (python -m arca_semanal).
+# Guarda todo en el esquema PRIVADO "arca" de Postgres (migración 057 del repo
+# WEB): no publica nada ni notifica a nadie; solo manda un resumen por mail.
+# Plan completo: PLAN_job_semanal_ARCA.md (repo "Info Boletin Oficial").
+After=network-online.target docker.service
+Wants=network-online.target
+# Si el contenedor muere antes de mandar su propio resumen (timeout, OOM,
+# crash), avisa la unit de respaldo. Va en [Unit], no en [Service].
+OnFailure=job-semanal-arca-alerta-fallo.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+EnvironmentFile=/opt/job-diario/.env
+# Pausa sin tocar systemd: si existe este archivo, no corre (mismo mecanismo
+# que el job diario; "+" para que lo evalúe root, ver job-diario.service).
+ExecCondition=+/bin/sh -c 'test ! -e /opt/job-diario/trigger/arca-pausado'
+# Imagen más reciente, sin credenciales (ver job-diario.service).
+ExecStartPre=-/usr/bin/docker --config /opt/job-diario/docker-anon pull ghcr.io/augusto539/job-diario-boletin-oficial:latest
+ExecStartPre=-/usr/bin/docker rm -f job-semanal-arca
+# CAPAS DE PROTECCIÓN DE LA PÁGINA (PLAN §3):
+#  - flock: nunca corre a la vez que el job diario (job-diario.service usa el
+#    mismo archivo de cerrojo). Espera hasta 1 h a que el otro termine.
+#  - --memory=256m --memory-swap=256m: techo duro y SIN swap. Lo medido es
+#    ~70 MB (lee los padrones en flujo, sin pandas); si algo se desborda,
+#    muere solo el job y rápido, en vez de arrastrar al servidor.
+#  - --cpus=0.5 --cpu-shares=256: media CPU como mucho; si la web también
+#    necesita CPU, la web tiene 4 veces más prioridad.
+#  - --oom-score-adj=1000: si el kernel tiene que matar algo, mata primero
+#    al job, no a Postgres ni a la app.
+#  MemoryMax=/CPUWeight= de systemd NO sirven acá: el contenedor corre en el
+#  cgroup de Docker, no en el de esta unit.
+ExecStart=/usr/bin/flock -w 3600 /run/lock/boletin-jobs.lock \
+  /usr/bin/docker run --rm \
+  --name job-semanal-arca \
+  --network app_default \
+  --memory=256m \
+  --memory-swap=256m \
+  --cpus=0.5 \
+  --cpu-shares=256 \
+  --oom-score-adj=1000 \
+  --env-file /opt/job-diario/.env \
+  -v /opt/job-diario/data:/app/data-runtime \
+  --entrypoint python \
+  ghcr.io/augusto539/job-diario-boletin-oficial:latest -m arca_semanal
+# Una semana normal tarda segundos (sin cambios: <1 s; con cambios: ~1-2 min
+# en la Mac, más en la VM). 1 h cubre de sobra el flock + la corrida.
+TimeoutStartSec=3600
+ExecStopPost=-/usr/bin/docker rm -f job-semanal-arca
+
+[Install]
+WantedBy=multi-user.target

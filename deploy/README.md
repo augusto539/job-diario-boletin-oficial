@@ -125,3 +125,54 @@ sudo systemctl start job-diario.service
   arriba).
 - Nada de este despliegue se hizo automáticamente: estos archivos son para
   que vos los instales en tu instancia real, siguiendo los pasos de arriba.
+
+## Job semanal de padrones ARCA (`job-semanal-arca`)
+
+Misma imagen, otro comando (`python -m arca_semanal`). Una vez por semana
+(domingo 06:00 Mendoza) compara el padrón de ARCA y el Registro Nacional de
+Sociedades con la semana anterior y guarda la foto actual y un diario de
+cambios en el esquema **privado** `arca` (migración `057_esquema_arca.sql`
+del repo WEB). No publica ni notifica nada: solo manda un resumen por mail a
+`ALERTA_EMAIL_TO`. Plan completo: `PLAN_job_semanal_ARCA.md` en el repo
+"Info Boletin Oficial".
+
+Requisitos previos: migración 057 aplicada en producción y la imagen nueva
+publicada (push a `main` de este repo).
+
+```bash
+# 1. Script de alerta actualizado (ahora recibe el nombre de la unit; sin
+#    argumento se comporta igual que antes para job-diario.service).
+scp "deploy/alerta_fallo_systemd.sh" usuario@servidor:/opt/job-diario/alerta_fallo_systemd.sh
+
+# 2. Units: el semanal, su timer y su alerta, más job-diario.service con el
+#    flock nuevo (los dos jobs comparten /run/lock/boletin-jobs.lock).
+sudo cp deploy/job-semanal-arca.service deploy/job-semanal-arca.timer \
+        deploy/job-semanal-arca-alerta-fallo.service deploy/job-diario.service \
+        /etc/systemd/system/
+sudo systemctl daemon-reload
+
+# 3. Primera corrida A MANO (timer todavía apagado). Es la línea base: carga
+#    la foto entera sin generar eventos y mide tiempo y RAM en la VM.
+sudo systemctl start job-semanal-arca.service
+journalctl -u job-semanal-arca.service --since -1h
+
+# 4. Una semana después, otra corrida a mano y revisar los eventos. Si todo
+#    está bien, encender el timer.
+sudo systemctl enable --now job-semanal-arca.timer
+systemctl list-timers job-semanal-arca.timer
+```
+
+Operación:
+
+- **Pausar** sin tocar systemd: `touch /opt/job-diario/trigger/arca-pausado`
+  (borrar el archivo para reanudar).
+- **Una semana anómala legítima** (un control abortó por el tope de cambios):
+  correr a mano con `ARCA_FORZAR=1`, por ejemplo
+  `docker run --rm --network app_default --env-file /opt/job-diario/.env -e ARCA_FORZAR=1 -v /opt/job-diario/data:/app/data-runtime --entrypoint python ghcr.io/augusto539/job-diario-boletin-oficial:latest -m arca_semanal`.
+- **CSV del job diario:** por defecto NO se reemplazan (el job diario sigue
+  con los de `ARCA/Padrones procesados/`). Para que use los de la semana,
+  agregar `ARCA_ACTUALIZAR_CSV_JOB_DIARIO=1` en `/opt/job-diario/.env`. El
+  reemplazo es atómico y el anterior queda como `.prev`.
+- **Histórico:** una foto filtrada `.gz` por corrida en
+  `/opt/job-diario/data/ARCA/Historico/` (~2 MB ARCA, ~5 MB Registro).
+- Estado de las corridas: `SELECT * FROM arca.corridas ORDER BY id DESC LIMIT 10;`

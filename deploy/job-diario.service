@@ -99,7 +99,15 @@ ExecStartPre=-/usr/bin/docker rm -f job-diario-run
 # (eso pasó con 32 workers en paralelo). Este colchón de swap es solo para
 # el caso raro de una edición gigante -- el día a día (1 PDF chico) ni lo
 # toca.
-ExecStart=/usr/bin/docker run --rm \
+#
+# flock: nunca corre a la vez que el job semanal de ARCA
+# (job-semanal-arca.service usa el mismo cerrojo). Hoy no coinciden por
+# horario (semanal domingo 06:00, diario lunes a viernes 06:30), pero con
+# 956Mi de RAM conviene que sea imposible incluso si alguien lanza uno a
+# mano. Espera como mucho 10 min; el resto del presupuesto de
+# TimeoutStartSec queda para la corrida.
+ExecStart=/usr/bin/flock -w 600 /run/lock/boletin-jobs.lock \
+  /usr/bin/docker run --rm \
   --name job-diario-run \
   --network app_default \
   --memory=800m \

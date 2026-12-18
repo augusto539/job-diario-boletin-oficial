@@ -1,0 +1,17 @@
+[Unit]
+Description=Disparador semanal del job de padrones ARCA / Registro Nacional (domingo 06:00 Mendoza)
+
+[Timer]
+# Domingo 06:00 hora Mendoza = 09:00 UTC (la VM está en UTC; Mendoza es
+# UTC-3 todo el año). ARCA regenera el padrón los SÁBADOS cerca de las 10:30
+# de Mendoza (Last-Modified del 12/12/2026 y nombres de archivo del 04/07 y
+# 23/05: todos sábado), así que el domingo a primera hora toma el archivo
+# recién publicado. Ese día no corre el job diario, ni el reinicio semanal
+# (sábado 05:00), y hay poco tráfico. Ver PLAN_job_semanal_ARCA.md §1.1.
+OnCalendar=Sun *-*-* 09:00:00
+# Si la VM estaba apagada a esa hora, corre apenas vuelve.
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=Alerta de respaldo si job-semanal-arca.service termina en OnFailure
+# Lo dispara job-semanal-arca.service vía OnFailure=. El job manda su propio
+# resumen por mail (también cuando un control aborta la corrida); esta unit
+# cubre el caso en que el contenedor muere antes (timeout, OOM, crash).
+
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/job-diario/.env
+ExecStart=/bin/sh /opt/job-diario/alerta_fallo_systemd.sh job-semanal-arca.service
