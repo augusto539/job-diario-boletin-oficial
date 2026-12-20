@@ -36,6 +36,7 @@ dependencias_externas/         copias autocontenidas de los scripts de extracci�
                                 derecho propio, no sincronizado contra nada externo
 data/Nomenclador CLAE.csv      referencia estática, horneada en la imagen
 deploy/                        units de systemd + instrucciones de instalación
+tests/                         tests (unittest, sin dependencias extra)
 ```
 
 ## Cómo correr
@@ -59,6 +60,57 @@ Variables de entorno necesarias: `ANTHROPIC_API_KEY`, `DATABASE_URL` (o
 (default `/app/data-runtime`, ver Dockerfile) y, opcionales,
 `RESEND_API_KEY`/`ALERTA_EMAIL_TO`/`ALERTA_EMAIL_FROM` para la alerta de
 fallo por mail. Ver `deploy/.env.example`.
+
+### Tests
+
+```bash
+python -m unittest discover tests -v
+```
+
+`tests/test_extraer_bloques.py` cubre la detección de la sección CONTRATOS
+SOCIALES (dónde empieza y dónde termina). Los casos con PDFs reales son
+opcionales: se activan con `BOLETIN_PDFS_PRUEBA=/carpeta/con/pdfs` (ver el
+docstring del test para qué boletines bajar). `tests/test_reproceso_complementar.py`
+cubre qué filas de una re-extracción ya están cargadas (sin base de datos).
+
+### Reprocesar boletines a los que les faltaron edictos
+
+Para boletines que ya están cargados pero incompletos (p. ej. el corte de la
+sección en «DISPOSICIONES TRANSITORIAS», corregido en dic-2026). No borra
+nada: agrega solo los actos que faltan. Se corre en el servidor, dentro de la
+imagen del job (necesita la API de Claude, los padrones ARCA y la base):
+
+```bash
+RUN='docker run --rm --network app_default --env-file /opt/job-diario/.env -v /opt/job-diario/data:/app/data-runtime --entrypoint python ghcr.io/augusto539/job-diario-boletin-oficial:latest'
+
+# 1. Gratis: baja los PDFs y cuenta edictos por boletín contra los actos cargados.
+$RUN preparar_reproceso.py 32513 32540 32572 --sin-extraer --salida /app/data-runtime/reproceso/dic26
+
+# 2. Gasta API (~1 llamada cada 2 edictos): extrae y enriquece -> enriquecido.csv.
+$RUN preparar_reproceso.py 32513 32540 32572 --salida /app/data-runtime/reproceso/dic26
+
+# 3. Simula: ejecuta las inserciones reales dentro de una transacción y las
+#    deshace; los conteos son exactos y no queda nada escrito.
+$RUN reproceso_historico.py /app/data-runtime/reproceso/dic26/enriquecido.csv --complementar --dry-run
+
+# 4. Igual que el 3, sin --dry-run: confirma los cambios.
+$RUN reproceso_historico.py /app/data-runtime/reproceso/dic26/enriquecido.csv --complementar
+```
+
+- Es idempotente: repetir el paso 4 no agrega nada. Si en el paso 2 la API
+  falla (límite de tasa, conexión, 5xx, clave), el extractor termina con error
+  sin generar archivo (los 5xx y el rate limit se reintentan antes); repetir el
+  paso 2 con la misma `--salida`. Si solo hubo respuestas sin JSON válido
+  tras los reintentos, el script termina con código 2 y el archivo es parcial:
+  repetir 2, 3 y 4 completa lo que falte.
+- Un boletín se saltea, con aviso, si algún acto ya cargado no matchea con
+  ninguna fila de la re-extracción: agregar ahí podría duplicar sociedades.
+- Este script no dispara avisos a suscriptores. Los actos nuevos solo avisan si
+  el boletín se cargó hace menos de 7 días (ventana del cron de respaldo del
+  worker de notificaciones) o si alguien dispara las notificaciones de ese
+  boletín a mano desde el panel de admin. Como no se borra ningún acto, los
+  avisos ya enviados de los actos viejos no se repiten.
+- Correrlo fuera del horario del job diario (09:30 UTC los días hábiles).
 
 ## Deploy
 

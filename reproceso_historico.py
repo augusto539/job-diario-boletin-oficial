@@ -17,6 +17,26 @@ que ya exista, sin tratamiento especial de nuestra parte.
 
 Uso:
     python reproceso_historico.py "ruta al excel.xlsx" [--dry-run]
+    python reproceso_historico.py "ruta al enriquecido.csv" --complementar [--dry-run]
+
+MODO --complementar (agregar lo que faltó, sin borrar nada)
+    Para boletines que YA tienen actos cargados pero a los que les faltaron
+    edictos (p. ej. el bug de extraer_bloques_seccion que cortaba la sección en
+    "DISPOSICIONES TRANSITORIAS", corregido en diciembre de 2026). Busca el
+    boletín por `id_pdf`, compara las filas de la re-extracción contra los
+    actos que ya tiene (por sociedad: cada acto cargado "explica" una fila) y
+    carga SOLO las filas que sobran. No borra actos ni vínculos, así que no
+    pierde `notificaciones_enviadas` (ON DELETE CASCADE sobre actos) ni
+    vínculos con baja en otro boletín, y no dispara avisos: el worker de
+    notificaciones solo mira los boletines que le pasa el job diario.
+    Es idempotente: una segunda corrida con el mismo archivo no agrega nada.
+    Un boletín se SALTEA (con aviso) si no existe, si la fecha del archivo no
+    coincide con la de la base, o si algún acto ya cargado no matchea con
+    ninguna fila (p. ej. cambió el nombre normalizado): agregarle filas ahí
+    podría duplicar sociedades. Con --dry-run se ejecutan las inserciones
+    reales dentro de la transacción y se deshacen al final (ROLLBACK), así que
+    los conteos son exactos y se validan las restricciones de la base.
+    El archivo sale de `preparar_reproceso.py` (extracción + enriquecido).
 
 Conexión: mismas variables que el resto del repo (DATABASE_URL o
 PGHOST/PGPORT/PGDATABASE/PGUSER/PGPASSWORD).
@@ -33,7 +53,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cargar_incremental as ci
 from transformaciones import (
     conectar, Lookup, get_or_create_provincia_mendoza,
-    resolver_sociedad, resolver_persona, resolver_socio_juridico,
+    resolver_sociedad, resolver_persona, resolver_socio_juridico, completar_persona,
     texto, truncar, split_multi, clean_cuit, parse_fecha, parse_pct, parece_empresa,
 )
 
@@ -184,6 +204,10 @@ def _reprocesar_boletin(cur, bid, idp, fecha, filas, lookups, provincia_id, cach
         if n:
             dnis = split_multi(r.get("DNI de los socios"), n)
             cuits = split_multi(r.get("CUIT/CUIL de los socios"), n)
+            profs = split_multi(r.get("Profesiones de los socios"), n)
+            fnacs = split_multi(r.get("Fechas de nacimiento de los socios"), n)
+            doms = split_multi(r.get("Domicilios particulares de los socios"), n)
+            emails = split_multi(r.get("Domicilio electrónico de los socios"), n)
             cargos = split_multi(r.get("Cargos de los socios"), n)
             pcts = split_multi(r.get("Porcentaje de los socios"), n)
             for i in range(n):
@@ -199,6 +223,8 @@ def _reprocesar_boletin(cur, bid, idp, fecha, filas, lookups, provincia_id, cach
                 pid = resolver_persona(cur, nombres[i], dnis[i], cuits[i], persona_cache)
                 if pid is None:
                     continue
+                completar_persona(cur, pid, profs[i], fnacs[i], doms[i], emails[i],
+                                  provincia_id, caches["dep"], caches["loc"])
                 pct = parse_pct(pcts[i])
                 roles_txt = [c.strip() for c in str(cargos[i]).split("/") if c.strip()] if not ci.es_vacio(cargos[i]) else []
                 if not roles_txt:
@@ -240,8 +266,150 @@ def _reprocesar_boletin(cur, bid, idp, fecha, filas, lookups, provincia_id, cach
     return bid
 
 
-def reprocesar(excel_path: Path, dry_run: bool, conn=None) -> dict:
-    df = pd.read_excel(excel_path)
+def _leer_tabla(path: Path) -> pd.DataFrame:
+    """CSV (el `enriquecido.csv` del job diario / de preparar_reproceso.py) o Excel."""
+    if path.suffix.lower() == ".csv":
+        return pd.read_csv(path)  # igual que cargar_incremental.cargar()
+    return pd.read_excel(path)
+
+
+def _armar_contexto(cur):
+    """Catálogos, provincia y caches que comparten todos los modos."""
+    lookups = {
+        "tipo_soc": Lookup(cur, "tipos_sociedad"),
+        "tipo_acto": Lookup(cur, "tipos_acto"),
+        "rol": Lookup(cur, "roles"),
+        "ganancias": Lookup(cur, "estados_ganancias"),
+        "iva": Lookup(cur, "estados_iva"),
+        "match": Lookup(cur, "tipos_match_arca"),
+        "desc_clae": ci._cargar_desc_clae(),
+    }
+    cur.execute("SELECT codigo FROM grupos_clae")
+    lookups["grupos_validos"] = {r[0] for r in cur.fetchall()}
+    provincia_id = get_or_create_provincia_mendoza(cur)
+    caches = {"dep": {}, "loc": {}, "sociedad": {}, "persona": {}}
+    return lookups, provincia_id, caches
+
+
+# ── Modo --complementar ──────────────────────────────────────────────────────
+
+def _buscar_boletin_por_id_pdf(cur, idp):
+    """(id, fecha) del boletín con ese id_pdf (UNIQUE), o None."""
+    cur.execute("SELECT id, fecha FROM boletines WHERE id_pdf = %s", (str(idp),))
+    return cur.fetchone()
+
+
+def _clave_sociedad(r) -> str:
+    """Misma clave con la que _reprocesar_boletin agrupa las filas por sociedad."""
+    return texto(r.get("Nombre normalizado")) or ci.norm_key(r.get("Nombre de la sociedad")) or "(sin nombre)"
+
+
+def _cuit_candidato(filas_soc: list):
+    """Primer CUIT utilizable entre las filas de una sociedad (igual que _reprocesar_boletin)."""
+    for r in filas_soc:
+        c = clean_cuit(r.get("CUIT de la sociedad")) or clean_cuit(r.get("CUIT empresa"))
+        if c:
+            return c
+    return None
+
+
+def _filtrar_ya_cargadas(cur, bid: int, filas: list, sociedad_cache: dict):
+    """
+    Separa las filas de la re-extracción de un boletín en las que ya están
+    cargadas y las que faltan. Cada acto ya cargado de una sociedad "explica"
+    UNA fila de esa sociedad (se descuenta de un cupo); lo que sobra es nuevo.
+    Solo lee (resolver_sociedad es un SELECT).
+
+    Devuelve (filas_nuevas, cantidad_omitidas, actos_sin_explicar). Si
+    actos_sin_explicar > 0, hay actos cargados que ninguna fila reconoce
+    (otro nombre, otro CUIT): el caller no debe agregar nada en ese boletín.
+    """
+    cur.execute("SELECT sociedad_id, count(*) FROM actos WHERE boletin_id = %s GROUP BY sociedad_id", (bid,))
+    cupo = {sid: n for sid, n in cur.fetchall()}
+
+    por_clave: dict = {}
+    for r in filas:
+        por_clave.setdefault(_clave_sociedad(r), []).append(r)
+    sid_por_clave = {
+        clave: resolver_sociedad(cur, _cuit_candidato(filas_soc), clave, sociedad_cache)
+        for clave, filas_soc in por_clave.items()
+    }
+
+    nuevas, omitidas = [], 0
+    for r in filas:  # en el orden original del archivo
+        sid = sid_por_clave[_clave_sociedad(r)]
+        if sid is not None and cupo.get(sid, 0) > 0:
+            cupo[sid] -= 1
+            omitidas += 1
+        else:
+            nuevas.append(r)
+    return nuevas, omitidas, sum(cupo.values())
+
+
+def _complementar_boletines(cur, grupos, dry_run, lookups, provincia_id, caches):
+    prefijo = "[dry-run] " if dry_run else ""
+    resumen = {
+        "boletines_complementados": 0, "sin_cambios": 0, "saltados": 0,
+        "filas_ya_cargadas": 0, "actos_agregados": 0, "vinculos_agregados": 0,
+    }
+    saltados_detalle = []
+
+    for g in grupos:
+        fecha, idp = g["fecha"], g["idp"]
+        if not idp or fecha is None:
+            resumen["saltados"] += 1
+            saltados_detalle.append(f"sin id_pdf o sin fecha (idp={idp}, fecha={fecha})")
+            continue
+
+        fila = _buscar_boletin_por_id_pdf(cur, idp)
+        if fila is None:
+            resumen["saltados"] += 1
+            saltados_detalle.append(f"{fecha} (idp={idp}): el boletín no existe en la base")
+            continue
+        bid, fecha_bd = fila
+        if fecha_bd != fecha:
+            resumen["saltados"] += 1
+            saltados_detalle.append(f"idp={idp}: la fecha del archivo ({fecha}) no coincide con la de la base ({fecha_bd})")
+            continue
+
+        actos_antes, vinculos_antes = _contar_a_reemplazar(cur, bid)
+        nuevas, omitidas, sin_explicar = _filtrar_ya_cargadas(cur, bid, g["filas"], caches["sociedad"])
+
+        if sin_explicar:
+            resumen["saltados"] += 1
+            saltados_detalle.append(
+                f"{fecha} (idp={idp}): {sin_explicar} de los {actos_antes} actos ya cargados no matchean con "
+                f"ninguna fila del archivo; se saltea para no duplicar sociedades"
+            )
+            continue
+        if not nuevas:
+            resumen["sin_cambios"] += 1
+            log.info(f"{prefijo}{fecha} (idp={idp}, bid={bid}): ya tiene los {actos_antes} actos, nada para agregar.")
+            continue
+
+        _reprocesar_boletin(cur, bid, idp, fecha, nuevas, lookups, provincia_id, caches)
+        actos_despues, vinculos_despues = _contar_a_reemplazar(cur, bid)
+        if actos_despues - actos_antes != len(nuevas):
+            # No debería pasar (un acto por fila); si pasa, el ROLLBACK general lo deshace.
+            raise RuntimeError(
+                f"idp={idp}: se esperaban {len(nuevas)} actos nuevos y quedaron {actos_despues - actos_antes}"
+            )
+        log.info(
+            f"{prefijo}{fecha} (idp={idp}, bid={bid}): {omitidas} de {len(g['filas'])} filas ya estaban; "
+            f"se agregan {len(nuevas)} actos (actos {actos_antes}->{actos_despues}, "
+            f"vínculos {vinculos_antes}->{vinculos_despues})."
+        )
+        resumen["boletines_complementados"] += 1
+        resumen["filas_ya_cargadas"] += omitidas
+        resumen["actos_agregados"] += len(nuevas)
+        resumen["vinculos_agregados"] += vinculos_despues - vinculos_antes
+
+    return resumen, saltados_detalle
+
+
+def complementar(excel_path: Path, dry_run: bool, conn=None) -> dict:
+    """Modo --complementar (ver el docstring del módulo). Solo agrega, nunca borra."""
+    df = _leer_tabla(excel_path)
     log.info(f"Leyendo {excel_path.name}: {len(df)} filas.")
 
     conn_propia = conn is None
@@ -255,20 +423,51 @@ def reprocesar(excel_path: Path, dry_run: bool, conn=None) -> dict:
         raise RuntimeError("No se pudo tomar el advisory lock -- ¿hay otra corrida en curso?")
 
     try:
-        lookups = {
-            "tipo_soc": Lookup(cur, "tipos_sociedad"),
-            "tipo_acto": Lookup(cur, "tipos_acto"),
-            "rol": Lookup(cur, "roles"),
-            "ganancias": Lookup(cur, "estados_ganancias"),
-            "iva": Lookup(cur, "estados_iva"),
-            "match": Lookup(cur, "tipos_match_arca"),
-            "desc_clae": ci._cargar_desc_clae(),
-        }
-        cur.execute("SELECT codigo FROM grupos_clae")
-        lookups["grupos_validos"] = {r[0] for r in cur.fetchall()}
-        provincia_id = get_or_create_provincia_mendoza(cur)
+        ci.verificar_esquema(cur)
+        lookups, provincia_id, caches = _armar_contexto(cur)
+        grupos = ci._agrupar_por_boletin(df)
 
-        caches = {"dep": {}, "loc": {}, "sociedad": {}, "persona": {}}
+        resumen, saltados_detalle = _complementar_boletines(cur, grupos, dry_run, lookups, provincia_id, caches)
+        log.info(f"Resumen: {resumen}")
+        for detalle in saltados_detalle:
+            log.warning(f"Saltado: {detalle}")
+
+        if dry_run:
+            conn.rollback()
+            log.info("--dry-run: las inserciones se ejecutaron dentro de la transacción y se deshicieron (ROLLBACK); no quedó nada escrito.")
+        else:
+            conn.commit()
+            log.info("Cambios confirmados (COMMIT).")
+        return resumen
+    except Exception:
+        conn.rollback()
+        log.exception("Complemento falló -- ROLLBACK completo, no se aplicó nada.")
+        raise
+    finally:
+        conn.rollback()
+        cur.execute("SELECT pg_advisory_unlock(%s)", (LOCK_KEY,))
+        conn.commit()
+        if conn_propia:
+            conn.close()
+
+
+def reprocesar(excel_path: Path, dry_run: bool, conn=None) -> dict:
+    df = _leer_tabla(excel_path)
+    log.info(f"Leyendo {excel_path.name}: {len(df)} filas.")
+
+    conn_propia = conn is None
+    if conn is None:
+        conn = conectar()
+    conn.autocommit = False
+    cur = conn.cursor()
+
+    cur.execute("SELECT pg_try_advisory_lock(%s)", (LOCK_KEY,))
+    if not cur.fetchone()[0]:
+        raise RuntimeError("No se pudo tomar el advisory lock -- ¿hay otra corrida en curso?")
+
+    try:
+        ci.verificar_esquema(cur)
+        lookups, provincia_id, caches = _armar_contexto(cur)
 
         grupos = ci._agrupar_por_boletin(df)
         procesados_reemplazo = procesados_relleno = saltados = gemelos_borrados = 0
@@ -362,15 +561,23 @@ def reprocesar(excel_path: Path, dry_run: bool, conn=None) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("excel", type=Path, help="Ruta al Excel de re-extracción")
-    parser.add_argument("--dry-run", action="store_true", help="Calcula y muestra qué haría, sin escribir nada")
+    parser.add_argument("excel", type=Path, help="Ruta al Excel (o .csv enriquecido) de re-extracción")
+    parser.add_argument("--dry-run", action="store_true", help="Calcula y muestra qué haría, sin dejar nada escrito")
+    parser.add_argument(
+        "--complementar", action="store_true",
+        help="Boletines que YA tienen actos pero les faltaron edictos: busca por id_pdf y agrega SOLO las filas que "
+             "faltan, sin borrar nada (ver el docstring del módulo)",
+    )
     args = parser.parse_args()
 
     if not args.excel.exists():
         log.error(f"No existe: {args.excel}")
         sys.exit(1)
 
-    reprocesar(args.excel, dry_run=args.dry_run)
+    if args.complementar:
+        complementar(args.excel, dry_run=args.dry_run)
+    else:
+        reprocesar(args.excel, dry_run=args.dry_run)
 
 
 if __name__ == "__main__":

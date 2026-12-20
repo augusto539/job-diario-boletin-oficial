@@ -33,7 +33,7 @@ import time
 from datetime import date
 from pathlib import Path
 
-from . import base, config, fuentes, parseo, resumen
+from . import base, config, fuentes, historico, parseo, resumen
 
 log = logging.getLogger("arca_semanal")
 
@@ -264,7 +264,12 @@ def main(argv=None) -> int:
     finally:
         conn.close()
 
-    asunto, cuerpo = resumen.armar(informes)
+    try:
+        extra = historico.sincronizar()
+    except Exception:
+        log.exception("Falló la copia del histórico al bucket (no afecta a la base)")
+        extra = "Histórico en el bucket: error inesperado al subir (ver el log)"
+    asunto, cuerpo = resumen.armar(informes, extra)
     log.info(f"{asunto}\n{cuerpo}")
     if not args.sin_mail:
         resumen.enviar(asunto, cuerpo)

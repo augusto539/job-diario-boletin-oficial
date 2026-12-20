@@ -208,6 +208,55 @@ def truncar(s, n):
     return s[:n] if len(s) > n else s
 
 
+# ── Funciones puras NUEVAS (no vienen del bulk; migrar_a_postgres.py tiene
+#    su propia copia de las mismas reglas) ────────────────────────────────────
+
+# Rango aceptado para sociedades.duracion_anios: el típico es 99 años (máximo
+# habitual en estatutos); se deja margen hasta 999 por si alguna escritura
+# fija algo más largo, y se descarta todo lo demás (0, negativos, un número
+# que en realidad era otra cosa) en vez de cargar basura.
+DURACION_MAX_ANIOS = 999
+
+
+def parse_duracion(v):
+    """'99', '99 años', 99.0 -> 99. None si vacío, no numérico o fuera de rango.
+
+    "Indeterminado"/"ilimitado" no tienen número y quedan en None (el prompt
+    pide dejarlo vacío en ese caso, esto es la red de seguridad)."""
+    if es_vacio(v):
+        return None
+    if isinstance(v, (int, float)):
+        n = int(v) if float(v).is_integer() else None
+    else:
+        m = re.search(r"\d+", str(v))
+        n = int(m.group(0)) if m else None
+    return n if n is not None and 1 <= n <= DURACION_MAX_ANIOS else None
+
+
+_RE_EMAIL = re.compile(r"^[^@\s;,]+@[^@\s;,]+\.[^@\s;,]+$")
+
+
+def clean_email(v):
+    """Email válido (con @ y dominio) o None. La extracción devuelve "N/A"
+    cuando no hay email, y a veces el LLM pierde la arroba
+    ("juanperezgmail.com"): ninguno de los dos se carga."""
+    t = texto(v)
+    if t is None or not _RE_EMAIL.match(t):
+        return None
+    return truncar(t, 255)
+
+
+def parse_fecha_nacimiento(v):
+    """parse_fecha() + descarte de fechas imposibles para una persona viva
+    que firma un acto (futuras o anteriores a 1900): casi siempre son una
+    fecha del acto o de un documento que el LLM puso en la posición
+    equivocada, y es preferible no cargar nada a cargar un dato falso."""
+    f = parse_fecha(v)
+    if f is None or f.year < 1900 or f > datetime.now().date():
+        return None
+    return f
+
+
 # Detección de nombres de sociedad colados en la columna de personas físicas
 # (mis-extracción del LLM: a veces una empresa aparece listada como "socio" en
 # vez de como "socio jurídico"). Se evalúa sobre el nombre ya normalizado.
@@ -491,6 +540,54 @@ def resolver_persona(cur, nombre, doc, cuit, cache: dict):
     if nkey:
         cache.setdefault(("nom", nkey), pid)
     return pid
+
+
+def completar_persona(cur, pid, profesion, fecha_nacimiento, domicilio_texto, email,
+                      provincia_id: int, dep_cache: dict, loc_cache: dict) -> None:
+    """
+    Completa los datos personales de una persona ya resuelta (recién creada o
+    existente) con lo que trae la fila de hoy: profesión, fecha de
+    nacimiento, domicilio particular y domicilio electrónico. Mismo criterio
+    que `_enriquecer_persona()` del bulk (`migrar_a_postgres.py`): solo llena
+    campos vacíos (COALESCE), nunca pisa un valor ya cargado.
+
+    Va separada de `resolver_persona()` a propósito: la identidad se decide
+    con nombre/documento/CUIT, y estos campos solo se agregan después. Así la
+    firma de `resolver_persona` no cambia para el escribano y los apoderados,
+    que no traen estos datos.
+
+    El domicilio particular se crea SOLO si la persona todavía no tiene uno:
+    `domicilio_id()` no deduplica (siempre inserta), y crearlo de más dejaría
+    una fila huérfana en `domicilios` (mismo cuidado que _upgrade_sociedad en
+    cargar_incremental.py). Igual que el bulk, del domicilio particular se
+    guarda solo el texto completo (sin desglosar calle/localidad).
+    """
+    prof_v = truncar(texto(profesion), 120)
+    fnac_v = parse_fecha_nacimiento(fecha_nacimiento)
+    email_v = clean_email(email)
+    dom_t = texto(domicilio_texto)
+
+    dom_id = None
+    if dom_t is not None:
+        cur.execute("SELECT domicilio_id FROM personas_fisicas WHERE id = %s", (pid,))
+        row = cur.fetchone()
+        if row is not None and row[0] is None:
+            dom_id = domicilio_id(cur, provincia_id, dom_t, None, None, None, dep_cache, loc_cache)
+
+    if prof_v is None and fnac_v is None and email_v is None and dom_id is None:
+        return
+    cur.execute(
+        "UPDATE personas_fisicas SET "
+        " profesion = COALESCE(profesion, %s), "
+        " fecha_nacimiento = COALESCE(fecha_nacimiento, %s), "
+        " domicilio_id = COALESCE(domicilio_id, %s), "
+        # NULLIF: la carga bulk dejó "N/A" como email en ~180 personas (el
+        # valor de "sin email" de la extracción); se trata como vacío para
+        # que un email real lo reemplace cuando la persona reaparece.
+        " domicilio_electronico = COALESCE(NULLIF(domicilio_electronico, 'N/A'), %s) "
+        "WHERE id = %s",
+        (prof_v, fnac_v, dom_id, email_v, pid),
+    )
 
 
 def resolver_socio_juridico(cur, nombre, cuit_raw, cache: dict):

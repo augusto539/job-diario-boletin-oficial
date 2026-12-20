@@ -175,4 +175,14 @@ Operación:
   reemplazo es atómico y el anterior queda como `.prev`.
 - **Histórico:** una foto filtrada `.gz` por corrida en
   `/opt/job-diario/data/ARCA/Historico/` (~2 MB ARCA, ~5 MB Registro).
+- **Histórico fuera del servidor:** si `/opt/job-diario/.env` tiene
+  `ARCA_HISTORICO_PAR_URL=<URL del PAR de escritura, terminada en /o/>`, al
+  final de cada corrida se suben a ese bucket los `.gz` que no tengan su
+  marcador `.subido` (la primera vez sube todo lo que ya hay). Un fallo de
+  subida no hace fallar la corrida: se avisa en el mail y se reintenta la
+  semana siguiente. Usar un bucket SIN regla de borrado (no el de los
+  backups, que borra a los 60 días). La URL es un secreto: no pegarla en
+  chats ni en el repo. Los PAR vencen: anotar la fecha de vencimiento y
+  renovarla antes (si vence, la subida falla con HTTP 401/403 y el mail lo
+  dice).
 - Estado de las corridas: `SELECT * FROM arca.corridas ORDER BY id DESC LIMIT 10;`

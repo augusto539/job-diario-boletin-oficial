@@ -10,7 +10,7 @@ log = logging.getLogger("arca_semanal.resumen")
 _NOMBRES = {"afip": "Padrón de ARCA", "registro_nacional": "Registro Nacional de Sociedades"}
 
 
-def armar(informes: list[dict]) -> tuple[str, str]:
+def armar(informes: list[dict], extra: str | None = None) -> tuple[str, str]:
     estados = {i["estado"] for i in informes}
     if estados & {"error", "abortada"}:
         asunto = "[Boletín Oficial] Job semanal ARCA: REVISAR (abortado o con error)"
@@ -44,6 +44,9 @@ def armar(informes: list[dict]) -> tuple[str, str]:
             lineas.append(f"Duración: {i['duracion_seg']:.0f} s | RAM pico del proceso: {i.get('rss_pico_mb')} MB")
         if i.get("csv_job_diario"):
             lineas.append(f"CSV del job diario: {i['csv_job_diario']}")
+        lineas.append("")
+    if extra:
+        lineas.append(extra)
         lineas.append("")
     lineas.append("Nada de esto se publica: queda en el esquema privado 'arca' de la base.")
     return asunto, "\n".join(lineas)

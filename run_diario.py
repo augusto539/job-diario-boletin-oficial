@@ -141,6 +141,10 @@ def _determinar_pendientes() -> dict:
     conn = conectar()
     try:
         cur = conn.cursor()
+        # Antes de decidir qué cargar (y de gastar en extracción): si a la
+        # base le falta una columna que cargar_incremental escribe, abortar
+        # acá con un mensaje claro en vez de a mitad de la carga.
+        cargar_incremental.verificar_esquema(cur)
         cur.execute("SELECT id_pdf FROM boletines WHERE id_pdf IS NOT NULL")
         ya_cargados = {row[0] for row in cur.fetchall()}
     finally:

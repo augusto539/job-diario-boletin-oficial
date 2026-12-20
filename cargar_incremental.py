@@ -38,8 +38,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from transformaciones import (
     conectar, Lookup, tipo_soc_id, get_or_create_provincia_mendoza,
     domicilio_id, resolver_sociedad, resolver_persona, resolver_socio_juridico,
-    norm_key, es_vacio, texto, truncar, split_multi, clean_cuit,
-    parse_fecha, parse_pct, parse_money, parece_empresa,
+    completar_persona, norm_key, es_vacio, texto, truncar, split_multi, clean_cuit,
+    parse_fecha, parse_pct, parse_money, parse_duracion, parece_empresa,
 )
 
 log = logging.getLogger("cargar_incremental")
@@ -60,6 +60,40 @@ def _cargar_desc_clae() -> dict:
     nom = pd.read_csv(NOMENCLADOR_CSV, dtype=str)
     act = nom[nom["tipo"] == "actividad"]
     return dict(zip(act["codigo"], act["descripcion"]))
+
+
+# Columnas que este script escribe y que NO existen desde el principio del
+# esquema (se agregaron después con una migración). Si falta alguna, la carga
+# fallaría a mitad del primer boletín con un error críptico de Postgres —
+# verificar_esquema() lo detecta antes, con un mensaje que dice qué hacer.
+COLUMNAS_REQUERIDAS = [
+    # Migración 066 de la app web (db/migrations/066_duracion_sociedad.sql) y
+    # db/schema.sql del pipeline.
+    ("sociedades", "duracion_anios"),
+]
+
+
+def verificar_esquema(cur) -> None:
+    """Falla con un mensaje claro si a la base le falta alguna columna de
+    COLUMNAS_REQUERIDAS. run_diario.py lo llama ANTES de la extracción, para
+    no gastar en Claude un día que igual no se va a poder cargar."""
+    faltantes = []
+    for tabla, columna in COLUMNAS_REQUERIDAS:
+        cur.execute(
+            "SELECT 1 FROM information_schema.columns "
+            "WHERE table_schema = 'public' AND table_name = %s AND column_name = %s",
+            (tabla, columna),
+        )
+        if cur.fetchone() is None:
+            faltantes.append(f"{tabla}.{columna}")
+    if faltantes:
+        raise RuntimeError(
+            "A la base le faltan columnas que el job diario necesita: "
+            + ", ".join(faltantes)
+            + ". Desplegar primero la app web (corre las migraciones de "
+            "db/migrations/, ver 066_duracion_sociedad.sql) y recién después "
+            "volver a correr el job."
+        )
 
 
 def _agrupar_por_boletin(df: pd.DataFrame) -> list[tuple[str, list]]:
@@ -97,6 +131,7 @@ def _construir_sociedad_nueva(filas_de_la_sociedad: list) -> dict:
         "gan": None, "iva": None, "match": None, "dom": None, "dom_elec": None,
         "_dep": None, "_loc": None, "_calle": None,
         "clae_codigos": None, "clae_orden": None, "clae_estados": None,
+        "duracion": None,
     }
 
     def first(campo, val):
@@ -128,8 +163,14 @@ def _construir_sociedad_nueva(filas_de_la_sociedad: list) -> dict:
                 d["capital"] = r.get("Capital inicial")
             if not es_vacio(r.get("Fecha del acto")):
                 d["fecha_const"] = r.get("Fecha del acto")
+            # Duración: misma precedencia que capital — la del estatuto
+            # original (Constitución) gana sobre la de otro acto del mismo día.
+            if parse_duracion(r.get("Duración de la sociedad")) is not None:
+                d["duracion"] = r.get("Duración de la sociedad")
         else:
             first("capital", r.get("Capital inicial"))
+            if d["duracion"] is None and parse_duracion(r.get("Duración de la sociedad")) is not None:
+                d["duracion"] = r.get("Duración de la sociedad")
 
     return d
 
@@ -158,8 +199,9 @@ def _crear_sociedad(cur, d: dict, nkey: str, lookups, provincia_id, caches) -> i
         "INSERT INTO sociedades "
         "(nombre, nombre_normalizado, cuit, tipo_sociedad_id, empleador, "
         " fecha_constitucion, capital_inicial, objeto_social, domicilio_id, "
-        " domicilio_electronico, estado_ganancias_id, estado_iva_id, tipo_match_arca_id) "
-        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+        " domicilio_electronico, estado_ganancias_id, estado_iva_id, tipo_match_arca_id, "
+        " duracion_anios) "
+        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
         (
             truncar(texto(d["nombre"]) or "(sin nombre)", 255),
             truncar(nkey, 255),
@@ -174,6 +216,7 @@ def _crear_sociedad(cur, d: dict, nkey: str, lookups, provincia_id, caches) -> i
             lookups["ganancias"].get(d["gan"]),
             lookups["iva"].get(d["iva"]),
             lookups["match"].get(d["match"]),
+            parse_duracion(d["duracion"]),
         ),
     )
     sid = cur.fetchone()[0]
@@ -265,7 +308,8 @@ def _upgrade_sociedad(cur, sid: int, d: dict, lookups, provincia_id, caches) -> 
         " domicilio_electronico = COALESCE(domicilio_electronico, %s), "
         " estado_ganancias_id = COALESCE(estado_ganancias_id, %s), "
         " estado_iva_id = COALESCE(estado_iva_id, %s), "
-        " tipo_match_arca_id = COALESCE(tipo_match_arca_id, %s) "
+        " tipo_match_arca_id = COALESCE(tipo_match_arca_id, %s), "
+        " duracion_anios = COALESCE(duracion_anios, %s) "
         "WHERE id = %s",
         (
             tipo_soc_id(lookups["tipo_soc"], d["tipo"]),
@@ -278,6 +322,7 @@ def _upgrade_sociedad(cur, sid: int, d: dict, lookups, provincia_id, caches) -> 
             lookups["ganancias"].get(d["gan"]),
             lookups["iva"].get(d["iva"]),
             lookups["match"].get(d["match"]),
+            parse_duracion(d["duracion"]),
             sid,
         ),
     )
@@ -419,6 +464,9 @@ def procesar_boletin(cur, idp, fecha, filas, lookups, provincia_id, caches):
             dnis = split_multi(r.get("DNI de los socios"), n)
             cuits = split_multi(r.get("CUIT/CUIL de los socios"), n)
             profs = split_multi(r.get("Profesiones de los socios"), n)
+            fnacs = split_multi(r.get("Fechas de nacimiento de los socios"), n)
+            doms = split_multi(r.get("Domicilios particulares de los socios"), n)
+            emails = split_multi(r.get("Domicilio electrónico de los socios"), n)
             cargos = split_multi(r.get("Cargos de los socios"), n)
             pcts = split_multi(r.get("Porcentaje de los socios"), n)
             for i in range(n):
@@ -434,6 +482,8 @@ def procesar_boletin(cur, idp, fecha, filas, lookups, provincia_id, caches):
                 pid = resolver_persona(cur, nombres[i], dnis[i], cuits[i], persona_cache)
                 if pid is None:
                     continue
+                completar_persona(cur, pid, profs[i], fnacs[i], doms[i], emails[i],
+                                  provincia_id, caches["dep"], caches["loc"])
                 pct = parse_pct(pcts[i])
                 roles_txt = [c.strip() for c in str(cargos[i]).split("/") if c.strip()] if not es_vacio(cargos[i]) else []
                 if not roles_txt:
@@ -500,6 +550,7 @@ def cargar(csv_path: Path, conn=None) -> dict:
         )
 
     try:
+        verificar_esquema(cur)
         lookups = {
             "tipo_soc": Lookup(cur, "tipos_sociedad"),
             "tipo_acto": Lookup(cur, "tipos_acto"),

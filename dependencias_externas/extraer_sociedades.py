@@ -110,6 +110,7 @@ COLUMNAS = [
     "ID del boletín",
     "Fecha publicación en boletín",
     "Capital inicial",
+    "Duración de la sociedad",
     "Tipo de acto",
     "Descripción del acto",
     "Nombres de los socios",
@@ -138,17 +139,41 @@ COLUMNAS = [
 # Títulos de secciones del boletín que vienen DESPUÉS de CONTRATOS SOCIALES.
 # Se usan para detectar dónde termina la sección de sociedades (compartido por el
 # path en tiempo real y el path de Batch API).
+#
+# Se comparan contra la LÍNEA COMPLETA (ver _RE_FIN_SECCION), no como prefijo:
+# los estatutos de casi toda SRL/SAS/SA tienen una línea que empieza con
+# "DISPOSICIONES TRANSITORIAS:", y con prefijo eso cortaba la sección después
+# del primer edicto y se perdía todo el resto (julio y 01/12/2026: se procesaban
+# 1-2 bloques de 14-20). Por eso los títulos van completos, tal como figuran en
+# el índice del boletín ("IRRIGACION Y MINAS", no "IRRIGACION").
 SECCIONES_SIGUIENTES = [
+    # Sección Particular, en el orden del índice del boletín (2026)
     "CONVOCATORIAS",
+    "IRRIGACION Y MINAS",
+    "IRRIGACIÓN Y MINAS",
+    "REMATES",
     "CONCURSOS Y QUIEBRAS",
+    "TITULOS SUPLETORIOS",
+    "TÍTULOS SUPLETORIOS",
+    "NOTIFICACIONES",
+    "SUCESORIOS",
+    "MENSURAS",
+    "AVISO LEY 11.867",
+    "AVISO LEY 19.550",
+    "AUDIENCIAS PUBLICAS",
+    "AUDIENCIAS PÚBLICAS",
+    "CONCURSO PUBLICO",
+    "CONCURSO PÚBLICO",
+    "LICITACIONES",
+    "FE DE ERRATAS",
+    "FE DE ERRATAS (edicto)",
+    # Títulos de la lista original (formatos anteriores del boletín)
     "IRRIGACION",
     "IRRIGACIÓN",
-    "NOTIFICACIONES",
     "EDICTOS",
     "RESOLUCIONES",
     "DISPOSICIONES",
     "DECRETOS",
-    "LICITACIONES",
     "CONCURSOS DE PRECIOS",
     "CONCURSO DE PRECIOS",
     "AVISOS OFICIALES",
@@ -158,6 +183,23 @@ SECCIONES_SIGUIENTES = [
     "DIRECCIÓN PROVINCIAL",
     "ADMINISTRADORA PROVINCIAL",
 ]
+
+# Fin de la sección CONTRATOS SOCIALES: una línea que es EXACTAMENTE uno de los
+# títulos de SECCIONES_SIGUIENTES (con espacios alrededor como mucho). Así un
+# título real ("CONVOCATORIAS") corta, pero "DISPOSICIONES TRANSITORIAS: ..." o
+# "RESOLUCIONES SOCIALES" dentro de un estatuto no.
+_RE_FIN_SECCION = re.compile(
+    r"^[ \t\r]*(?:"
+    + "|".join(re.escape(s) for s in sorted(SECCIONES_SIGUIENTES, key=len, reverse=True))
+    + r")[ \t\r]*$",
+    re.MULTILINE,
+)
+
+# Entrada de "CONTRATOS SOCIALES" en el índice del boletín, no el título real
+# de la sección. Dos formatos: con puntos suspensivos ("CONTRATOS SOCIALES
+# ....... 48", hasta ~octubre 2026) o solo con el número de página al final de
+# la línea ("CONTRATOS SOCIALES 36", noviembre 2026 en adelante).
+_RE_ENTRADA_INDICE = re.compile(r"\s*\.{5,}|[ \t]+\d{1,4}[ \t\r]*(?:\n|$)")
 
 # ── System prompt (se envía con cache_control para no cobrarlo N veces) ───────
 SYSTEM_PROMPT = """Eres un asistente especializado en extraer datos estructurados de textos legales del Boletín Oficial de Mendoza, Argentina.
@@ -177,12 +219,13 @@ Campos a extraer de cada bloque:
 
   "fecha_acto": "Fecha del acto que se publica, en formato DD/MM/YYYY. Para una constitución es la fecha del acto constitutivo; para un aumento o modificación es la fecha de la asamblea o reunión que lo aprobó; para una cesión es la fecha de la cesión; etc. Si figuran varias fechas, usá la del acto principal que se publica. Si no figura, dejar vacío.",
   "capital": "Capital social con símbolo $. Ejemplo: $500.000 o $1.200.000,00. Si no figura, dejar vacío.",
+  "duracion": "Plazo de duración de la sociedad en AÑOS, solo el número entero, sin la palabra 'años' (ej: 99). Si está en letras, convertilo a número ('noventa y nueve años' = 99). Si el plazo es indeterminado o ilimitado, o no figura: dejar vacío.",
   "tipo_acto": "Tipo de publicación: Constitución / Aumento de capital / Modificación de estatuto / Disolución / Liquidación / Inscripción de sucursal / Transformación / Fusión / Escisión / Otro",
   "descripcion_acto": "Resumen en 1-2 frases, en lenguaje natural, de QUÉ es o qué resuelve este acto, con los datos concretos. OBLIGATORIO completarlo para TODO acto que NO sea una constitución — incluí convocatorias a asamblea, designación o renovación de autoridades, aumentos, cesiones, disoluciones, transformaciones, etc. Ejemplos: 'Convocatoria a Asamblea General Ordinaria para elección de comisión directiva y aprobación de balance.' / 'Se aumentó el capital social de $100.000 a $600.000.' / 'Juan Pérez cedió 20 cuotas a María Gómez.' / 'Se designó nuevo directorio: Presidente Ana Ruiz.' / 'Se modificó el objeto social para incluir actividad inmobiliaria.' SOLO en constituciones podés dejarlo vacío (los datos ya están en los campos estructurados). Es texto libre; priorizá nombres, montos, fechas y porcentajes concretos.",
   "nombres_socios": "Nombres completos de TODAS las personas físicas mencionadas: socios/accionistas Y también directores, administradores, síndicos, gerentes o miembros de comisión directiva que NO sean socios. Separados por punto y coma. NO incluyas acá a las sociedades/empresas que sean socias (esas van en socios_juridicos). Para Fideicomisos: incluir fiduciante(s) y/o beneficiario(s) que sean personas físicas. Para Uniones Transitorias: dejá esto vacío y listá las empresas integrantes en socios_juridicos.",
   "cargos_socios": "Cargo o rol de cada persona en el mismo orden que nombres_socios, separados por punto y coma. Valores posibles — S.A.S.: Socio, Administrador Titular, Administrador Suplente. S.A.: Socio, Presidente, Vicepresidente, Director Titular, Director Suplente, Síndico Titular, Síndico Suplente. S.R.L.: Socio, Gerente Titular, Gerente Suplente. Asociación Civil: Socio Fundador, Presidente, Secretario, Tesorero, Vocal Titular, Vocal Suplente, Revisor de Cuentas. Fideicomiso: Fiduciante, Beneficiario, Fiduciario. Si una persona tiene varios roles (ej: es socio Y administrador titular) unilos con ' / ' (ej: 'Socio / Administrador Titular'). Si el rol no queda claro: 'Socio'.",
   "fechas_nacimiento_socios": "Fechas de nacimiento de los socios separadas por punto y coma, en el mismo orden que nombres_socios, formato DD/MM/YYYY. Buscá patrones como 'nacido el DD/MM/YYYY', 'nacida el DD de mes de YYYY', 'de NN años de edad nacido el...', 'fecha de nacimiento: DD/MM/YYYY'. Si un socio no tiene fecha de nacimiento en el texto, dejá su posición vacía (ej: si hay 3 socios y solo el 2do tiene fecha: '; 15/03/1985; '). Si ninguno tiene: dejar vacío.",
-  "profesiones_socios": "Profesiones u ocupaciones de los socios separadas por punto y coma. En minúscula. Para Fideicomisos y Uniones Transitorias: dejar vacío.",
+  "profesiones_socios": "Profesiones u ocupaciones de los socios separadas por punto y coma, en el mismo orden que nombres_socios (si un socio no tiene profesión en el texto, dejá su posición vacía). En minúscula. Para Fideicomisos y Uniones Transitorias: dejar vacío.",
   "objeto_social": "Descripción del objeto social de la empresa. LÍMITE ESTRICTO de 400 caracteres — contalos y cortá la frase antes de superarlo, no lo excedas.",
   "cuit_socios": "CUIT o CUIL de los socios PERSONAS FÍSICAS separados por punto y coma, sin guiones (ej: 20123456789; 27345678901). Las CUIT de sociedades socias NO van acá, van en cuit_socios_juridicos. Si no figuran: dejar vacío.",
   "dni_socios": "Documentos de identidad de los socios separados por punto y coma, sin puntos ni comas dentro del número. Para DNI argentino: solo el número (ej: 12345678). Para extranjeros: prefijo del tipo de documento seguido del número (ej: CI: 17623124-6 o PAS: ABC123456). Si no figuran documentos: dejar vacío.",
@@ -199,7 +242,7 @@ Campos a extraer de cada bloque:
   "escribano": "Nombre completo del escribano/notario interviniente que autorizó la escritura o certificó las firmas del instrumento, en Title Case. Buscá 'ante mí', 'Escribano', 'Notario', 'por ante el escribano', 'firmas certificadas por'. Si no interviene escribano (o no figura): dejar vacío.",
   "registro_escribano": "Número de registro notarial del escribano y su jurisdicción tal como figura (ej: '23 - Ciudad de Mendoza' o 'Registro N° 145 de Godoy Cruz'). Si no figura: dejar vacío.",
   "email_sociedad": "Correo electrónico o domicilio electrónico constituido de la sociedad. Si no figura: N/A",
-  "email_socios": "Correos electrónicos de los socios separados por punto y coma. Si no figuran: N/A"
+  "email_socios": "Correos electrónicos de los socios separados por punto y coma, en el mismo orden que nombres_socios: si un socio no tiene correo, dejá su posición vacía (ej: si hay 3 socios y solo el 2do tiene correo: '; juan@mail.com; '). Si ninguno tiene: N/A"
 }
 
 Reglas importantes:
@@ -224,6 +267,7 @@ Reglas importantes:
   Ignorá menciones de "capital" que se refieran a la ciudad (ej: "departamento de Capital", "Ciudad Capital") o al objeto social (ej: "aportes de capitales a personas").
   Devolvé solo el símbolo $ y el número limpio, ej: $5.000.000 o $450.000,00. Eliminá el ".-" final si lo hubiera.
   CRÍTICO — No confundas capital total con valor nominal por acción/cuota: si el texto dice "$100 v/n c/u", "$100 valor nominal cada una", "$100 valor nominal por acción/cuota" o similar, ese monto es el precio por unidad, NO el capital. El capital es el monto total que aparece antes de esa frase (ej: en "Capital de $750.000 representado por 7500 acciones de $100 v/n c/u", el capital es $750.000).
+- Para duracion: buscá "PLAZO", "PLAZO DE DURACIÓN", "DURACIÓN", "su duración será de", "se constituye por el término de" seguido de una cantidad de años (ej: "noventa y nueve (99) años contados desde su inscripción" = 99). Es el plazo de existencia de la SOCIEDAD, no el mandato de los administradores/directores ("durarán 3 ejercicios en sus cargos" NO es la duración) ni el plazo para integrar el capital. Si el acto es una prórroga o modificación del plazo, poné el NUEVO plazo total. Si el plazo está en meses o con una fecha de vencimiento en vez de años, dejá vacío.
 - Para cargos_socios: los socios/accionistas se listan primero en el texto; luego aparece una cláusula de "ADMINISTRACIÓN" o "DIRECTORIO" o "GERENCIA" que nombra a los administradores/directores (que pueden o no ser los mismos socios). Si un socio también es nombrado administrador/director en esa cláusula, su cargo es "Socio / Administrador Titular" (o el que corresponda). Si alguien aparece SOLO en la cláusula de administración sin figurar antes como socio, incluyelo igualmente en nombres_socios con su cargo. En S.A.S. el "Administrador" equivale al Director; en S.R.L. se llama "Gerente"; en Asociación Civil es la "Comisión Directiva".
 - Para domicilios_socios: el domicilio particular de cada socio aparece después de su nombre/datos personales y antes de los datos del siguiente socio. NO confundir con el domicilio social/sede de la empresa (que aparece en cláusulas como "SEDE SOCIAL:", "DOMICILIO SOCIAL:", "DOMICILIO LEGAL:"). Incluí calle, número, ciudad y provincia tal como figuran. El orden debe coincidir con nombres_socios; si un socio no tiene domicilio particular registrado usá posición vacía entre punto y coma.
 - Para socios_juridicos y cuit_socios_juridicos: cuando un socio/accionista es otra sociedad (ej: "la firma XX S.A., CUIT 30-...", "la sociedad YY S.R.L.", "ZZ S.A.S. titular de N acciones"), NO la pongas en nombres_socios: va en socios_juridicos, con su CUIT en cuit_socios_juridicos (mismo orden). Mantené SEPARADAS las personas físicas (nombres_socios / dni_socios / cuit_socios / domicilios_socios / cargos_socios / profesiones_socios) de las personas jurídicas (socios_juridicos / cuit_socios_juridicos). Si una sociedad socia actúa "representada por" una persona física (su presidente, apoderado o quien firma), esa persona NO es socia: no la incluyas como socio salvo que el texto diga que también participa a título personal. En Uniones Transitorias, todos los integrantes van en socios_juridicos.
@@ -247,7 +291,7 @@ TEXTO:
 CONSTITUCION DE SERVICIOS GARCIA Y ASOCIADOS S.R.L.- 1. SOCIOS: María Eugenia García Romero, argentina, comerciante, DNI N° 28.456.123, CUIT 27-28456123-3, con domicilio en calle Las Heras 456, Godoy Cruz, Mendoza; y Rodrigo Martín López Sánchez, argentino, contador público, DNI N° 32.789.456, CUIT 20-32789456-7, con domicilio en Av. San Martín 1234 piso 2, Ciudad de Mendoza. 2. DENOMINACION: Servicios García y Asociados S.R.L. 3. DOMICILIO SOCIAL: Calle Las Heras 456 piso 1 oficina A, Godoy Cruz, Mendoza. Domicilio electrónico constituido: serviciosgarcia@boe.mendoza.gov.ar. 4. OBJETO: Prestar servicios de consultoría contable, impositiva y financiera a personas humanas y jurídicas. 5. CAPITAL: Pesos doscientos cincuenta mil ($250.000), dividido en 250 cuotas de $1.000 cada una, suscriptas en partes iguales por ambos socios. 6. FECHA ACTO CONSTITUTIVO: 15/03/2023. 7. DURACION: 99 años. 8. APODERADO: Se designa apoderado al Sr. Juan Carlos Méndez, DNI 20.111.222, para realizar los trámites de inscripción.
 
 JSON:
-{"nombre": "Servicios Garcia Y Asociados S.R.L.", "tipo": "S.R.L.", "fecha_acto": "15/03/2023", "capital": "$250.000", "tipo_acto": "Constitución", "nombres_socios": "María Eugenia García Romero; Rodrigo Martín López Sánchez", "cargos_socios": "Socio / Gerente Titular; Socio / Gerente Suplente", "profesiones_socios": "comerciante; contador público", "objeto_social": "Prestar servicios de consultoría contable, impositiva y financiera a personas humanas y jurídicas.", "cuit_socios": "27284561233; 20327894567", "dni_socios": "28456123; 32789456", "domicilios_socios": "calle Las Heras 456, Godoy Cruz, Mendoza; Av. San Martín 1234 piso 2, Ciudad de Mendoza", "porcentajes_socios": "50%; 50%", "apoderados": "Juan Carlos Méndez", "dni_apoderados": "20111222", "domicilio_sociedad": "Calle Las Heras 456 piso 1 oficina A, Godoy Cruz, Mendoza", "domicilio_calle_nro": "Las Heras 456 piso 1 oficina A", "domicilio_localidad": "Godoy Cruz", "email_sociedad": "serviciosgarcia@boe.mendoza.gov.ar", "email_socios": "N/A"}
+{"nombre": "Servicios Garcia Y Asociados S.R.L.", "tipo": "S.R.L.", "fecha_acto": "15/03/2023", "capital": "$250.000", "duracion": "99", "tipo_acto": "Constitución", "nombres_socios": "María Eugenia García Romero; Rodrigo Martín López Sánchez", "cargos_socios": "Socio / Gerente Titular; Socio / Gerente Suplente", "profesiones_socios": "comerciante; contador público", "objeto_social": "Prestar servicios de consultoría contable, impositiva y financiera a personas humanas y jurídicas.", "cuit_socios": "27284561233; 20327894567", "dni_socios": "28456123; 32789456", "domicilios_socios": "calle Las Heras 456, Godoy Cruz, Mendoza; Av. San Martín 1234 piso 2, Ciudad de Mendoza", "porcentajes_socios": "50%; 50%", "apoderados": "Juan Carlos Méndez", "dni_apoderados": "20111222", "domicilio_sociedad": "Calle Las Heras 456 piso 1 oficina A, Godoy Cruz, Mendoza", "domicilio_calle_nro": "Las Heras 456 piso 1 oficina A", "domicilio_localidad": "Godoy Cruz", "email_sociedad": "serviciosgarcia@boe.mendoza.gov.ar", "email_socios": "N/A"}
 
 ### Ejemplo 2 — S.A.S. con comillas tipográficas, emails de socios y fecha numérica
 
@@ -325,10 +369,10 @@ JSON:
 ### Ejemplo 9 — S.A.S. con un socio persona física y un socio persona jurídica (otra sociedad)
 
 TEXTO:
-CONSTITUCION DE LOGISTICA ANDINA S.A.S.- 1. SOCIOS: Pablo Andrés Reynoso Díaz, argentino, comerciante, DNI 27.345.678, CUIT 20-27345678-9, con domicilio en San Lorenzo 234, Ciudad de Mendoza; y la sociedad TRANSPORTES DEL OESTE S.A., CUIT 30-71234567-8, con domicilio social en Ruta 7 Km 1042, Guaymallén, Mendoza, representada en este acto por su presidente Sr. Mario Gómez. 2. DENOMINACION: Logística Andina S.A.S. 3. SEDE SOCIAL: San Lorenzo 234, Ciudad de Mendoza. 4. OBJETO: transporte de cargas y logística integral. 5. CAPITAL: $2.000.000, suscripto en un 50% por cada uno de los dos socios. 6. FECHA ACTO CONSTITUTIVO: 10/04/2024. 7. Administrador titular: Pablo Andrés Reynoso Díaz.
+CONSTITUCION DE LOGISTICA ANDINA S.A.S.- 1. SOCIOS: Pablo Andrés Reynoso Díaz, argentino, comerciante, DNI 27.345.678, CUIT 20-27345678-9, con domicilio en San Lorenzo 234, Ciudad de Mendoza; y la sociedad TRANSPORTES DEL OESTE S.A., CUIT 30-71234567-8, con domicilio social en Ruta 7 Km 1042, Guaymallén, Mendoza, representada en este acto por su presidente Sr. Mario Gómez. 2. DENOMINACION: Logística Andina S.A.S. 3. SEDE SOCIAL: San Lorenzo 234, Ciudad de Mendoza. 4. OBJETO: transporte de cargas y logística integral. 5. CAPITAL: $2.000.000, suscripto en un 50% por cada uno de los dos socios. 6. FECHA ACTO CONSTITUTIVO: 10/04/2024. 7. PLAZO DE DURACION: cincuenta (50) años contados desde su inscripción. 8. Administrador titular: Pablo Andrés Reynoso Díaz, quien durará en su cargo por tiempo indeterminado.
 
 JSON:
-{"nombre": "Logistica Andina S.A.S.", "tipo": "S.A.S.", "fecha_acto": "10/04/2024", "capital": "$2.000.000", "tipo_acto": "Constitución", "nombres_socios": "Pablo Andrés Reynoso Díaz", "cargos_socios": "Socio / Administrador Titular", "profesiones_socios": "comerciante", "objeto_social": "Transporte de cargas y logística integral.", "cuit_socios": "20273456789", "dni_socios": "27345678", "domicilios_socios": "San Lorenzo 234, Ciudad de Mendoza", "porcentajes_socios": "50%", "socios_juridicos": "Transportes Del Oeste S.A.", "cuit_socios_juridicos": "30712345678", "porcentajes_socios_juridicos": "50%", "domicilio_sociedad": "San Lorenzo 234, Ciudad de Mendoza", "email_sociedad": "N/A", "email_socios": "N/A"}
+{"nombre": "Logistica Andina S.A.S.", "tipo": "S.A.S.", "fecha_acto": "10/04/2024", "capital": "$2.000.000", "duracion": "50", "tipo_acto": "Constitución", "nombres_socios": "Pablo Andrés Reynoso Díaz", "cargos_socios": "Socio / Administrador Titular", "profesiones_socios": "comerciante", "objeto_social": "Transporte de cargas y logística integral.", "cuit_socios": "20273456789", "dni_socios": "27345678", "domicilios_socios": "San Lorenzo 234, Ciudad de Mendoza", "porcentajes_socios": "50%", "socios_juridicos": "Transportes Del Oeste S.A.", "cuit_socios_juridicos": "30712345678", "porcentajes_socios_juridicos": "50%", "domicilio_sociedad": "San Lorenzo 234, Ciudad de Mendoza", "email_sociedad": "N/A", "email_socios": "N/A"}
 
 ### Ejemplo 10 — Unión Transitoria (los integrantes son sociedades, no personas físicas)
 
@@ -647,6 +691,16 @@ def normalizar_fecha(valor: str) -> str:
     return s
 
 
+def normalizar_duracion(valor: str) -> str:
+    """Duración en años -> solo el número ("99 años" -> "99"). Vacío si no hay
+    un número (p.ej. "indeterminado"). El rango lo valida la carga
+    (transformaciones.parse_duracion), acá solo se limpia el texto."""
+    if not valor or valor.strip().lower() in ("", "nan", "none", "n/a"):
+        return ""
+    m = re.search(r"\d+", valor)
+    return m.group(0) if m else ""
+
+
 def normalizar_cuits(valor: str) -> str:
     """
     Elimina guiones y puntos de CUITs/CUILs. Maneja múltiples valores separados por ';'.
@@ -689,6 +743,7 @@ def _dict_a_sociedad(datos: dict, fecha_boletin: str, id_boletin: str = "") -> d
     sociedad["Tipo de sociedad"]                        = str(datos.get("tipo", "")).strip()
     sociedad["Fecha del acto"]                   = normalizar_fecha(str(datos.get("fecha_acto", "")))
     sociedad["Capital inicial"]                         = limpiar_capital(str(datos.get("capital", "")))
+    sociedad["Duración de la sociedad"]                 = normalizar_duracion(str(datos.get("duracion", "")))
     sociedad["Tipo de acto"]                            = str(datos.get("tipo_acto", "Constitución")).strip()
     sociedad["Descripción del acto"]                    = str(datos.get("descripcion_acto", "")).strip()
     sociedad["Objeto social"]                           = str(datos.get("objeto_social", "")).strip()
@@ -794,6 +849,18 @@ def _es_error_de_creditos(e: Exception) -> bool:
     return "credit balance" in texto.lower()
 
 
+class ErrorLlamadaClaude(Exception):
+    """La llamada a Claude falló por un problema de infraestructura (rate limit o
+    conexión agotados, 5xx/529, clave inválida, error inesperado) y NO se pudo
+    obtener respuesta para estos bloques. Se propaga a propósito: antes se
+    devolvía una lista vacía, y como cada llamada agrupa BLOQUES_POR_LLAMADA
+    edictos, una falla pasajera perdía esos edictos en silencio: el PDF quedaba
+    marcado como procesado en el checkpoint y el job diario registraba el
+    boletín "sin sociedades", sin reintentar nunca (ver el comentario al final
+    de procesar_pdf). Propagada, el PDF no se marca, extraer_sociedades.py sale
+    con código != 0 y run_diario.py reintenta el boletín en la próxima corrida."""
+
+
 def extraer_datos_claude(bloques: list[str], fecha_boletin: str, id_boletin: str = "") -> list[dict]:
     """
     Envía uno o más bloques (ya limpios y filtrados por el llamador, ver
@@ -848,6 +915,14 @@ def extraer_datos_claude(bloques: list[str], fecha_boletin: str, id_boletin: str
             if not sociedades:
                 logging.warning("      Respuesta de Claude sin JSON válido.")
                 logging.warning(f"      Respuesta recibida: {texto_respuesta[:300]!r}")
+                if intento < MAX_REINTENTOS:
+                    # Puede ser un tropiezo pasajero del modelo: se reintenta. Si
+                    # persiste, es algo del bloque mismo (no de la infraestructura):
+                    # se devuelve vacía como siempre, para no trabar el boletín.
+                    logging.warning(f"      Reintentando ({intento}/{MAX_REINTENTOS})...")
+                    with _stats_lock:
+                        _stats["reintentos"] += 1
+                    continue
                 return vacia
 
             if len(sociedades) != len(bloques):
@@ -866,6 +941,7 @@ def extraer_datos_claude(bloques: list[str], fecha_boletin: str, id_boletin: str
                 time.sleep(espera)
             else:
                 logging.error(f"      Rate limit agotado tras {MAX_REINTENTOS} intentos.")
+                raise ErrorLlamadaClaude(f"rate limit agotado tras {MAX_REINTENTOS} intentos")
 
         except (anthropic.APIConnectionError, anthropic.APITimeoutError) as e:
             espera = ESPERA_BASE * (2 ** (intento - 1))   # 5s, 10s, 20s
@@ -876,6 +952,7 @@ def extraer_datos_claude(bloques: list[str], fecha_boletin: str, id_boletin: str
                 time.sleep(espera)
             else:
                 logging.error(f"      Error de conexión agotado tras {MAX_REINTENTOS} intentos: {e}")
+                raise ErrorLlamadaClaude(f"conexión agotada tras {MAX_REINTENTOS} intentos: {e}") from e
 
         except anthropic.PermissionDeniedError as e:
             # Créditos agotados — propagar para que el PDF NO quede marcado en el checkpoint
@@ -901,9 +978,29 @@ def extraer_datos_claude(bloques: list[str], fecha_boletin: str, id_boletin: str
             logging.error(f"      Error 400 (request inválido) en llamada a Claude: {e}")
             break   # no es de créditos: no tiene sentido reintentar el mismo request
 
+        except ErrorLlamadaClaude:
+            raise
+
+        except anthropic.APIStatusError as e:
+            # (PermissionDenied y BadRequest ya se atendieron arriba.)
+            if e.status_code >= 500:   # incluye 529 "overloaded": transitorio, se reintenta
+                espera = ESPERA_BASE * (2 ** (intento - 1))   # 5s, 10s, 20s
+                if intento < MAX_REINTENTOS:
+                    logging.warning(f"      Error {e.status_code} de la API (intento {intento}/{MAX_REINTENTOS}). Esperando {espera}s...")
+                    with _stats_lock:
+                        _stats["reintentos"] += 1
+                    time.sleep(espera)
+                    continue
+                logging.error(f"      Error {e.status_code} de la API agotado tras {MAX_REINTENTOS} intentos: {e}")
+                raise ErrorLlamadaClaude(f"error {e.status_code} agotado tras {MAX_REINTENTOS} intentos: {e}") from e
+            logging.error(f"      Error {e.status_code} de la API, no se reintenta: {e}")
+            raise ErrorLlamadaClaude(f"error {e.status_code}: {e}") from e
+
         except Exception as e:
+            # Error inesperado (también un 401: clave inválida). No se reintenta,
+            # pero tampoco se da por "sin sociedades": ver ErrorLlamadaClaude.
             logging.error(f"      Error no recuperable en llamada a Claude: {e}")
-            break   # No tiene sentido reintentar
+            raise ErrorLlamadaClaude(f"error inesperado: {e}") from e
 
     return vacia
 
@@ -1015,7 +1112,16 @@ def extraer_bloques_seccion(ruta_pdf: str) -> list[str]:
         logging.info(f"  Sin seccion CONTRATOS SOCIALES en {Path(ruta_pdf).name}")
         return []
 
-    # "CONTRATOS SOCIALES" aparece primero en el índice (con puntos suspensivos y
+    return separar_bloques_seccion(texto)
+
+
+def separar_bloques_seccion(texto: str) -> list[str]:
+    """
+    Parte pura de extraer_bloques_seccion (sin leer el PDF, para poder testearla):
+    dado el texto completo del boletín, devuelve los bloques (*) crudos de la
+    sección CONTRATOS SOCIALES, o [] si no la encuentra.
+    """
+    # "CONTRATOS SOCIALES" aparece primero en el índice (con puntos suspensivos o
     # número de página) y de nuevo en el título real de la sección. Si se toma la
     # PRIMERA aparición (el índice) como punto de partida para buscar el primer
     # "(*)", cualquier "(*)" de OTRA sección que aparezca ANTES del título real
@@ -1030,7 +1136,7 @@ def extraer_bloques_seccion(ruta_pdf: str) -> list[str]:
         if pos == -1:
             break
         resto = texto[pos + len("CONTRATOS SOCIALES"): pos + len("CONTRATOS SOCIALES") + 20]
-        if re.match(r"\s*\.{5,}", resto):   # entrada de índice: le siguen puntos suspensivos
+        if _RE_ENTRADA_INDICE.match(resto):
             pos += 1
             continue
         titulo_real = pos
@@ -1042,16 +1148,10 @@ def extraer_bloques_seccion(ruta_pdf: str) -> list[str]:
     if primer_asterisco == -1:
         return []
 
-    # Buscar fin de sección (próxima sección del boletín). Regex con \n al inicio
-    # para que solo matchee títulos de sección reales (al comienzo de una línea).
-    fin_seccion = len(texto)
-    subtexto = texto[primer_asterisco:]
-    for seccion_siguiente in SECCIONES_SIGUIENTES:
-        m = re.search(r"\n\s*" + re.escape(seccion_siguiente) + r"[\s\n]", subtexto)
-        if m:
-            idx = primer_asterisco + m.start()
-            if idx < fin_seccion:
-                fin_seccion = idx
+    # Fin de sección: el próximo título de sección del boletín, en una línea
+    # propia (ver _RE_FIN_SECCION). Si no hay ninguno, va hasta el final.
+    m = _RE_FIN_SECCION.search(texto, primer_asterisco)
+    fin_seccion = m.start() if m else len(texto)
 
     seccion = texto[primer_asterisco:fin_seccion]
     return re.split(r"\(\*\)", seccion)[1:]  # [0] es vacío antes del primer (*)
