@@ -81,7 +81,7 @@ nada: agrega solo los actos que faltan. Se corre en el servidor, dentro de la
 imagen del job (necesita la API de Claude, los padrones ARCA y la base):
 
 ```bash
-RUN='docker run --rm --network app_default --env-file /opt/job-diario/.env -v /opt/job-diario/data:/app/data-runtime --entrypoint python ghcr.io/augusto539/job-diario-boletin-oficial:latest'
+RUN='flock -w 600 /run/lock/boletin-jobs.lock docker run --rm --network app_default --memory=800m --memory-swap=1600m --cpus=0.5 --env-file /opt/job-diario/.env -v /opt/job-diario/data:/app/data-runtime --entrypoint python ghcr.io/augusto539/job-diario-boletin-oficial:latest'
 
 # 1. Gratis: baja los PDFs y cuenta edictos por boletín contra los actos cargados.
 $RUN preparar_reproceso.py 32513 32540 32572 --sin-extraer --salida /app/data-runtime/reproceso/dic26
