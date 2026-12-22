@@ -411,8 +411,8 @@ def procesar_boletin(cur, idp, fecha, filas, lookups, provincia_id, caches):
             cuit_candidato = clean_cuit(r.get("CUIT de la sociedad")) or clean_cuit(r.get("CUIT empresa"))
             if cuit_candidato:
                 break
-        sid = resolver_sociedad(cur, cuit_candidato, nkey, sociedad_cache)
         d = _construir_sociedad_nueva(filas_soc)
+        sid = resolver_sociedad(cur, cuit_candidato, nkey, sociedad_cache, tipo=d["tipo"])
         if sid is None:
             sid = _crear_sociedad(cur, d, nkey, lookups, provincia_id, caches)
             sociedad_cache[nkey] = sid

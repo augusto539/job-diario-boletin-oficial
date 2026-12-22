@@ -79,6 +79,16 @@ EJEMPLO TRES S.A. Comunícase la constitución de una sociedad anónima.
 Capital: $30.000.000. Plazo: 99 años.
 """
 
+# El "(*)" de adentro viene de un modelo de estatuto y no abre otro edicto. En el
+# PDF aparece en medio de la línea, al principio (si el renglón corta justo
+# antes) o al final de ella (si corta justo después).
+EDICTOS_CON_MARCA_INTERNA = {
+    "en medio de la linea": "representantes legales en forma indistinta (*). Administrador titular: Persona Dos.\n",
+    "al principio de la linea": "representantes legales en forma indistinta\n(*). Administrador titular: Persona Dos.\n",
+    "sola en la linea": "representantes legales en forma indistinta\n(*)\n. Administrador titular: Persona Dos.\n",
+    "al final de la linea": "representantes legales en forma indistinta (*)\n. Administrador titular: Persona Dos.\n",
+}
+
 SECCION_SIGUIENTE = """\
 CONVOCATORIAS
 (*)
@@ -146,6 +156,26 @@ class SepararBloquesSeccionTest(unittest.TestCase):
     def test_sin_seccion_siguiente_va_hasta_el_final(self):
         bloques = ex.separar_bloques_seccion(armar_boletin(INDICE_CON_PUNTOS, ""))
         self.assertEqual(len(bloques), 3)
+
+    def test_marca_dentro_de_un_edicto_no_lo_parte(self):
+        # Antes salían 3 bloques: el del medio era ". Administrador titular: ...",
+        # sin nombre de sociedad, y Claude le ponía el del edicto vecino.
+        for caso, organo in EDICTOS_CON_MARCA_INTERNA.items():
+            with self.subTest(caso=caso):
+                texto = (
+                    INDICE_CON_PUNTOS + SECCION_GENERAL + "CONTRATOS SOCIALES\n"
+                    + "(*)\nEJEMPLO CUATRO S.A.S. Comunícase la constitución. 7.- Los administradores son\n" + organo
+                    + "8.- Prescinde del órgano de fiscalización.\n"
+                    + "(*)\n" + EDICTO_TRES + SECCION_SIGUIENTE
+                )
+                bloques = ex.separar_bloques_seccion(texto)
+                self.assertEqual(nombres(bloques), ["EJEMPLO CUATRO", "EJEMPLO TRES"])
+                self.assertIn("Administrador titular: Persona Dos", bloques[0])
+                self.assertIn("Prescinde del órgano", bloques[0])
+
+    def test_edicto_que_empieza_en_la_linea_de_la_marca(self):
+        texto = armar_boletin(INDICE_CON_PUNTOS).replace("(*)\nEJEMPLO", "(*) EJEMPLO")
+        self.assertEqual(nombres(ex.separar_bloques_seccion(texto)), ["EJEMPLO UNO", "EJEMPLO DOS", "EJEMPLO TRES"])
 
     def test_sin_contratos_sociales(self):
         texto = INDICE_CON_PUNTOS.replace("CONTRATOS SOCIALES", "OTRA COSA") + SECCION_GENERAL

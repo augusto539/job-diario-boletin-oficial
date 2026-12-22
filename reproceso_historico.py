@@ -131,6 +131,21 @@ def _borrar_actos_existentes(cur, bid: int) -> None:
     cur.execute("DELETE FROM actos WHERE boletin_id = %s", (bid,))
 
 
+def _sociedades_con_actos_en(cur, bid: int) -> set:
+    cur.execute("SELECT DISTINCT sociedad_id FROM actos WHERE boletin_id = %s", (bid,))
+    return {sid for sid, in cur.fetchall()}
+
+
+def _sin_ningun_acto(cur, ids: set) -> list:
+    """De `ids`, las sociedades que ya no tienen actos en ningún boletín."""
+    cur.execute(
+        "SELECT s.id FROM sociedades s WHERE s.id = ANY(%s) "
+        "AND NOT EXISTS (SELECT 1 FROM actos a WHERE a.sociedad_id = s.id) ORDER BY s.id",
+        (sorted(ids),),
+    )
+    return [sid for sid, in cur.fetchall()]
+
+
 def _reprocesar_boletin(cur, bid, idp, fecha, filas, lookups, provincia_id, caches):
     """
     Igual a `cargar_incremental.procesar_boletin()`, salvo que el boletín YA
@@ -158,8 +173,8 @@ def _reprocesar_boletin(cur, bid, idp, fecha, filas, lookups, provincia_id, cach
             cuit_candidato = clean_cuit(r.get("CUIT de la sociedad")) or clean_cuit(r.get("CUIT empresa"))
             if cuit_candidato:
                 break
-        sid = resolver_sociedad(cur, cuit_candidato, nkey, sociedad_cache)
         d = ci._construir_sociedad_nueva(filas_soc)
+        sid = resolver_sociedad(cur, cuit_candidato, nkey, sociedad_cache, tipo=d["tipo"])
         if sid is None:
             sid = ci._crear_sociedad(cur, d, nkey, lookups, provincia_id, caches)
             sociedad_cache[nkey] = sid
@@ -331,7 +346,10 @@ def _filtrar_ya_cargadas(cur, bid: int, filas: list, sociedad_cache: dict):
     for r in filas:
         por_clave.setdefault(_clave_sociedad(r), []).append(r)
     sid_por_clave = {
-        clave: resolver_sociedad(cur, _cuit_candidato(filas_soc), clave, sociedad_cache)
+        clave: resolver_sociedad(
+            cur, _cuit_candidato(filas_soc), clave, sociedad_cache,
+            tipo=ci._construir_sociedad_nueva(filas_soc)["tipo"],
+        )
         for clave, filas_soc in por_clave.items()
     }
 
@@ -473,6 +491,7 @@ def reprocesar(excel_path: Path, dry_run: bool, conn=None) -> dict:
         procesados_reemplazo = procesados_relleno = saltados = gemelos_borrados = 0
         actos_total = vinculos_total = actos_nuevos_total = 0
         saltados_detalle = []
+        sociedades_reemplazadas: set = set()  # las que tenían actos en los boletines borrados
 
         for g in grupos:
             fecha, idp = g["fecha"], g["idp"]
@@ -508,6 +527,7 @@ def reprocesar(excel_path: Path, dry_run: bool, conn=None) -> dict:
                 if modo == "reemplazo":
                     if gemelo_id:
                         cur.execute("DELETE FROM boletines WHERE id = %s", (gemelo_id,))
+                    sociedades_reemplazadas |= _sociedades_con_actos_en(cur, bid)
                     _borrar_actos_existentes(cur, bid)
                 _reprocesar_boletin(cur, bid, idp, fecha, g["filas"], lookups, provincia_id, caches)
                 log.info(
@@ -523,7 +543,17 @@ def reprocesar(excel_path: Path, dry_run: bool, conn=None) -> dict:
             vinculos_total += vinculos_n
             actos_nuevos_total += len(g["filas"])
 
+        # Borrar actos no borra sociedades: si la re-extracción escribe un nombre
+        # de una forma que no se reconoce, la sociedad vieja queda vacía.
+        sin_actos = _sin_ningun_acto(cur, sociedades_reemplazadas) if sociedades_reemplazadas else []
+        if sin_actos:
+            log.warning(
+                f"{len(sin_actos)} sociedad(es) quedan sin ningún acto después del reemplazo "
+                f"(revisar si se crearon de nuevo con otro nombre): {sin_actos}"
+            )
+
         resumen = {
+            "sociedades_sin_actos": len(sin_actos),
             "procesados_reemplazo": procesados_reemplazo,
             "procesados_relleno": procesados_relleno,
             "saltados": saltados,

@@ -41,7 +41,7 @@ import psycopg2
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "dependencias_externas"))
-from normalizacion import normalizar_nombre  # noqa: E402  (copia autocontenida, solo se importa)
+from normalizacion import normalizar_nombre, separar_forma_societaria  # noqa: E402  (copia autocontenida, solo se importa)
 
 
 # ── 1. Funciones puras — copiadas de migrar_a_postgres.py ───────────────────
@@ -417,10 +417,97 @@ def domicilio_id(cur, provincia_id: int, completo, calle, dep, loc, dep_cache: d
     return cur.fetchone()[0]
 
 
-def resolver_sociedad(cur, cuit, nombre_normalizado, cache: dict):
+# Formas comerciales que se pueden comparar sin mirar cómo está escrito el sufijo.
+_FORMA_POR_TIPO = {
+    "sociedad por acciones simplificada":   "SAS",
+    "sas":                                  "SAS",
+    "sociedad anonima":                     "SA",
+    "sa":                                   "SA",
+    "sau":                                  "SA",
+    "sociedad de responsabilidad limitada": "SRL",
+    "srl":                                  "SRL",
+}
+# Con estos tipos el sufijo del nombre no identifica a la entidad (una unión
+# transitoria se llama «X S.A. - Y S.R.L.»): solo vale el nombre exacto.
+_TIPOS_SIN_FORMA = {
+    "asociacion civil", "union transitoria", "fundacion", "fideicomiso",
+    "cooperativa", "sucursal extranjera", "sociedad civil",
+}
+
+
+def _tipo_clave(tipo) -> str:
+    if es_vacio(tipo):
+        return ""
+    tipo = str(tipo).strip()
+    return norm_key(TIPO_SOCIEDAD_ALIAS.get(tipo, tipo))
+
+
+def _clave_y_forma(nombre, tipo) -> tuple[str, str | None]:
+    """(clave, forma) de una sociedad; forma None = no comparar por clave."""
+    base, forma = separar_forma_societaria(nombre)
+    tipo = _tipo_clave(tipo)
+    if tipo in _TIPOS_SIN_FORMA:
+        return base, None
+    return base, forma or _FORMA_POR_TIPO.get(tipo)
+
+
+def _resolver_por_clave(cur, cuit_v, nombre_normalizado, tipo):
     """
-    Busca una sociedad existente por CUIT o por nombre_normalizado. Devuelve el
-    id o None (el caller decide crear). `cache` es un dict scoped a la
+    Última chance antes de crear: la misma sociedad escrita distinto («X S.A.» /
+    «X Sociedad Anónima», «Terra Mater» / «Terramater»). Devuelve el id solo si
+    hay UN candidato con la misma clave y forma societaria, y los CUIT no se
+    contradicen. Si cambia la forma no se une: puede ser una transformación o
+    una sociedad distinta, y eso no se decide por el nombre.
+
+    Consulta la base cada vez (sin índice en memoria) para ver también las
+    sociedades creadas un rato antes en la misma transacción.
+    """
+    base, forma = _clave_y_forma(nombre_normalizado, tipo)
+    if not base or forma is None:
+        return None
+    # El WHERE es un prefiltro por prefijo; la comparación exacta es la de abajo.
+    cur.execute(
+        "SELECT s.id, s.nombre_normalizado, s.cuit, t.nombre "
+        "FROM sociedades s LEFT JOIN tipos_sociedad t ON t.id = s.tipo_sociedad_id "
+        "WHERE replace(replace(s.nombre_normalizado, ' Y ', ' '), ' ', '') LIKE %s",
+        (base + "%",),
+    )
+    candidatas, otra_forma = [], []
+    for sid, nombre_c, cuit_c, tipo_c in cur.fetchall():
+        base_c, forma_c = _clave_y_forma(nombre_c, tipo_c)
+        if base_c != base or forma_c is None:
+            continue
+        if forma_c == forma:
+            candidatas.append((sid, cuit_c))
+        else:
+            otra_forma.append(sid)
+
+    log = logging.getLogger("transformaciones")
+    if len(candidatas) == 1:
+        sid, cuit_c = candidatas[0]
+        if not (cuit_v and cuit_c and cuit_v != cuit_c):
+            log.info(f"Sociedad reconocida por nombre sin forma societaria: {nombre_normalizado!r} -> id={sid}")
+            return sid
+        log.warning(f"{nombre_normalizado!r} se escribe como id={sid} pero tiene otro CUIT: se trata como sociedad distinta.")
+    elif candidatas:
+        log.warning(
+            f"{nombre_normalizado!r} coincide con varias sociedades (ids {sorted(s for s, _ in candidatas)}): "
+            "no se une con ninguna — revisar duplicados."
+        )
+    elif otra_forma:
+        log.warning(
+            f"{nombre_normalizado!r} ({forma}) se llama como ids {sorted(otra_forma)}, de otra forma societaria: "
+            "puede ser una transformación."
+        )
+    return None
+
+
+def resolver_sociedad(cur, cuit, nombre_normalizado, cache: dict, tipo=None):
+    """
+    Busca una sociedad existente por CUIT, por nombre_normalizado y, si no, por
+    nombre sin la forma societaria (ver _resolver_por_clave). Devuelve el id o
+    None (el caller decide crear). `tipo` es el «Tipo de sociedad» de la fila:
+    solo se usa cuando el nombre no dice la forma. `cache` es un dict scoped a la
     transacción del boletín en curso (evita re-consultar si la misma sociedad
     aparece dos veces en el mismo boletín).
     """
@@ -445,6 +532,12 @@ def resolver_sociedad(cur, cuit, nombre_normalizado, cache: dict):
             if cuit_v:
                 cache[cuit_v] = row[0]
             return row[0]
+        sid = _resolver_por_clave(cur, cuit_v, nombre_normalizado, tipo)
+        if sid is not None:
+            cache[nombre_normalizado] = sid
+            if cuit_v:
+                cache[cuit_v] = sid
+            return sid
     return None
 
 

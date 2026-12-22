@@ -40,7 +40,7 @@ def fila(nombre: str, cuit: str = ""):
 
 def filtrar(actos_cargados: dict, filas: list, sociedades_existentes: dict):
     """Corre _filtrar_ya_cargadas con `sociedades_existentes` = {nombre_normalizado: sociedad_id}."""
-    def resolver(cur, cuit, nombre_normalizado, cache):
+    def resolver(cur, cuit, nombre_normalizado, cache, tipo=None):
         return sociedades_existentes.get(nombre_normalizado)
     with mock.patch.object(rh, "resolver_sociedad", resolver):
         return rh._filtrar_ya_cargadas(CursorFalso(actos_cargados), bid=1, filas=filas, sociedad_cache={})
