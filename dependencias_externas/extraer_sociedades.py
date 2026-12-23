@@ -1202,15 +1202,22 @@ def procesar_pdf(ruta_pdf: str, fecha_boletin: str, id_boletin: str = "") -> lis
         # del job diario) el ThreadPoolExecutor de más abajo (por ARCHIVO) no ayuda
         # en nada; este sí, porque un boletín con 7 llamadas de ~9s c/u pasa de ~60s
         # secuenciales a ~2 tandas en paralelo.
+        #
+        # El primer grupo va SOLO: escribe el caché del system prompt, que recién
+        # se puede leer cuando esa respuesta empezó. Con los 6 workers arrancando a
+        # la vez, cada uno pagaba la escritura completa (hasta 6 por día, más de la
+        # mitad del gasto diario). Cuesta unos segundos más por boletín.
         from concurrent.futures import ThreadPoolExecutor as _TPE, as_completed as _as_completed
         resultados_por_grupo: list[list[dict]] = [[] for _ in grupos]
-        n_workers = min(BLOQUES_EN_PARALELO, len(grupos))
+        resultados_por_grupo[0] = extraer_datos_claude(grupos[0], fecha_boletin, id_boletin)
+        completados = 1
+        logging.info(f"    Llamada 1/{len(grupos)} ({len(grupos[0])} bloque(s)) OK")
+        n_workers = max(1, min(BLOQUES_EN_PARALELO, len(grupos) - 1))
         with _TPE(max_workers=n_workers) as pool:
             futuros = {
                 pool.submit(extraer_datos_claude, grupo, fecha_boletin, id_boletin): i
-                for i, grupo in enumerate(grupos)
+                for i, grupo in enumerate(grupos[1:], start=1)
             }
-            completados = 0
             for futuro in _as_completed(futuros):
                 i = futuros[futuro]
                 resultados_por_grupo[i] = futuro.result()
