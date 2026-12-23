@@ -112,22 +112,22 @@ _PATRONES_DEPTO = [
     # Alias frecuentes para Capital
     (r"ciudad\s+de\s+mendoza|ciudad\s+capital|mendoza\s+capital", "Capital"),
     # Departamentos con nombre compuesto (primero para no partir el match)
-    (r"general\s+alvear",      "General Alvear"),
+    (r"(?:general|gral\.?)\s+alvear", "General Alvear"),
     (r"godoy\s+cruz",          "Godoy Cruz"),
     (r"guaymall[eé]?n",        "Guaymallén"),   # tolera el typo "Guaymalen" (sin la 2a ele)
     (r"las\s+heras",           "Las Heras"),
-    (r"luj[aá]n\s+de\s+cuyo", "Luján de Cuyo"),
+    (r"luj[aá]n\s+de\s+cuyo|\bl\.\s*de\s+cuyo", "Luján de Cuyo"),
     (r"san\s+carlos",          "San Carlos"),
     (r"san\s+rafael",          "San Rafael"),
     (r"santa\s+rosa",          "Santa Rosa"),
-    (r"malarg[uü][eé]",        "Malargüe"),
+    (r"malarg[uüûú][eé]",      "Malargüe"),
     (r"tunuy[aá]n",            "Tunuyán"),
     (r"tupungato",             "Tupungato"),
     # Ciudades internas que identifican su departamento sin ambigüedad
     (r"palmira",               "San Martín"),   # ciudad del dpto. San Martín
     # Departamentos de una palabra (menos específicos, van al final)
     (r"lavalle",               "Lavalle"),
-    (r"maip[uú]",              "Maipú"),
+    (r"maip[uúù]",             "Maipú"),
     (r"jun[ií]n",              "Junín"),
     (r"la\s+paz",              "La Paz"),
     (r"rivadavia",             "Rivadavia"),
@@ -140,7 +140,10 @@ _PATRONES_DEPTO = [
     # Última red: "Ciudad" sola como segmento (ej. "..., Ciudad, Mendoza") suele
     # significar Ciudad de Mendoza = Capital. El lookahead negativo evita
     # confundirla con "Ciudad Autónoma de Buenos Aires" (CABA), que no es Mendoza.
-    (r"\bciudad\b(?!\s+aut[oó]noma)", "Capital"),
+    (r"\b(?:ciudad|cuidad)\b(?!\s+aut[oó]noma)", "Capital"),
+    # Código postal de la Ciudad de Mendoza, escrito como tal (5500 suelto puede
+    # ser la altura de una calle).
+    (r"(?:c[oó]d(?:igo|\.)?\s*postal|\bc\.?\s*p\b\.?)\s*:?\s*m?5500\b|[,(]\s*m?5500\b", "Capital"),
 ]
 
 # Localidades/distritos que identifican de forma NO ambigua a un solo
@@ -179,11 +182,36 @@ _PATRONES_LOCALIDAD = [
 ]
 
 
+# Muchas calles se llaman igual que un departamento (San Martín, Rivadavia, Las
+# Heras, Godoy Cruz, Lavalle...). Antes de buscar el departamento se borran del
+# texto esas menciones; si no, "Calle Las Heras 475 Capital" daba Las Heras.
+_NOMBRE_DE_CALLE = (
+    r"(?:godoy\s+cruz|guaymall[eé]?n|las\s+heras|luj[aá]n(?:\s+de\s+cuyo)?|san\s+carlos|san\s+rafael"
+    r"|santa\s+rosa|malarg[uü][eé]|tunuy[aá]n|tupungato|lavalle|maip[uú]|jun[ií]n|la\s+paz|rivadavia"
+    r"|san\s+mart[ií]n|alvear)"
+)
+_TITULO_DE_CALLE = r"(?:(?:general|gral\.?|gdor\.?|gobernador|libertador|cacique|jos[eé]\s+de|juan|bernardino|tom[aá]s)\s+)*"
+_CALLE_HOMONIMA = re.compile(
+    # "calle San Martín", "Av. Las Heras", "esquina Rivadavia"
+    r"\b(?:calle|avenida|avda?\b\.?|carril|bulevar|boulevard|b[vl]v?d?\b\.?|pasaje|pje\b\.?|callej[oó]n|peatonal"
+    r"|esquina|esq\b\.?)\s*(?:de\s+)?" + _TITULO_DE_CALLE + _NOMBRE_DE_CALLE + r"\b"
+    # "San Martín N° 941", "Godoy Cruz norte nro. 20", "Rivadavia s/n"
+    r"|\b" + _TITULO_DE_CALLE + _NOMBRE_DE_CALLE + r"(?:\s+(?:norte|sur|este|oeste))?\s*,?\s*"
+    r"(?:(?:n\s*[°ºª]|n[uú]mero\b|nro\b\.?|n\.)\s*[°ºª]?\s*\d|s\s*/\s*n\b)"
+    # "Rivadavia 57" (pero no "Las Heras 5539": eso es el código postal)
+    r"|\b" + _TITULO_DE_CALLE + _NOMBRE_DE_CALLE + r"(?:\s+(?:norte|sur|este|oeste))?\s+(?!5[56]\d\d\b)\d",
+    re.IGNORECASE,
+)
+
+
 def detectar_departamento(domicilio: str) -> str:
     """
     Detecta el departamento de Mendoza a partir del domicilio.
 
     Estrategia:
+    0. Borrar las calles que se llaman igual que un departamento
+       (_CALLE_HOMONIMA). Si después no queda ninguna pista, se devuelve "":
+       "San Martín 924, Mendoza" no dice en qué departamento está.
     1. Partir la dirección por comas y buscar en los segmentos que NO son
        la calle/número (evita falsos positivos tipo "Av. San Martín").
     2. Si no hay match, buscar en el texto completo para casos sin comas.
@@ -194,7 +222,7 @@ def detectar_departamento(domicilio: str) -> str:
     if pd.isna(domicilio) or not str(domicilio).strip():
         return ""
 
-    texto = str(domicilio).strip()
+    texto = _CALLE_HOMONIMA.sub(" # ", str(domicilio).strip())
 
     # Segmentos posteriores a la calle (donde aparece ciudad/departamento)
     partes = [p.strip() for p in texto.split(",")]
