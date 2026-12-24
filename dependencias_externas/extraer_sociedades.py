@@ -227,7 +227,7 @@ Campos a extraer de cada bloque:
   "cuit_sociedad": "CUIT de la sociedad/entidad cuyo acto se publica, sin guiones (ej: 30712345678). En las CONSTITUCIONES normalmente NO figura (la sociedad aún no tiene CUIT): dejar vacío. En aumentos, modificaciones, cesiones, disoluciones, designación de autoridades, etc. casi siempre figura el CUIT de la sociedad en el encabezado: extraelo. NO confundir con las CUIT de los socios (cuit_socios) ni de los socios jurídicos.",
   "tipo": "Tipo societario: S.A. / S.R.L. / S.A.S. / Asociacion Civil / Sociedad Civil / Sucursal Extranjera / Cooperativa / Fundacion / Fideicomiso / Union Transitoria / Otro",
 
-  "fecha_acto": "Fecha del acto que se publica, en formato DD/MM/YYYY. Para una constitución es la fecha del acto constitutivo; para un aumento o modificación es la fecha de la asamblea o reunión que lo aprobó; para una cesión es la fecha de la cesión; etc. Si figuran varias fechas, usá la del acto principal que se publica. Si no figura, dejar vacío.",
+  "fecha_acto": "Fecha del acto que se publica, en formato DD/MM/YYYY. Para una constitución es la fecha del acto constitutivo; para un aumento o modificación es la fecha de la asamblea o reunión que lo aprobó; para una cesión es la fecha de la cesión; etc. Si figuran varias fechas, usá la del acto principal que se publica. NUNCA uses la fecha de nacimiento de una persona. Muchos edictos no dicen la fecha del acto: si no figura, dejar vacío.",
   "capital": "Capital social con símbolo $. Ejemplo: $500.000 o $1.200.000,00. Si no figura, dejar vacío.",
   "duracion": "Plazo de duración de la sociedad en AÑOS, solo el número entero, sin la palabra 'años' (ej: 99). Si está en letras, convertilo a número ('noventa y nueve años' = 99). Si el plazo es indeterminado o ilimitado, o no figura: dejar vacío.",
   "tipo_acto": "Tipo de publicación: Constitución / Aumento de capital / Modificación de estatuto / Disolución / Liquidación / Inscripción de sucursal / Transformación / Fusión / Escisión / Otro",
@@ -260,6 +260,7 @@ Reglas importantes:
 - El nombre NO debe incluir comillas tipográficas ni rectas.
 - Para tipo: usá "Fideicomiso" si el nombre o texto menciona "Fideicomiso". Usá "Union Transitoria" si menciona "Unión Transitoria", "U.T." o "UTE" como figura principal. Usá "Otro" solo si no encaja en ninguna de las categorías anteriores.
 - Para tipo_acto: determiná el tipo según el encabezado o el verbo principal del bloque (CONSTITUCION = Constitución, AUMENTO DE CAPITAL = Aumento de capital, MODIFICACION = Modificación de estatuto, DISOLUCION = Disolución, LIQUIDACION = Liquidación, INSCRIPCION DE SUCURSAL = Inscripción de sucursal, TRANSFORMACION = Transformación, FUSION = Fusión, ESCISION = Escisión). Si no queda claro, usá "Constitución".
+- Para fecha_acto: es la fecha en que se firmó el contrato, la escritura o el acta (ej: "fecha del acto constitutivo: 10/04/2024", "instrumento privado de fecha...", "escritura N° 12 del...", "a los 5 días del mes de marzo de 2024"). NO son la fecha del acto: la fecha de nacimiento de un socio o administrador ("nacido el..."), el cierre de ejercicio ("31 de diciembre de cada año") ni la fecha de pago o publicación del edicto. Si la única fecha del texto es una de esas, dejá fecha_acto vacío: no la completes con la que haya.
 - Para capital en Fideicomisos: buscá "patrimonio fideicomitido" o "bienes fideicomitidos" — si figura un monto con $, extraélo igual. Si no figura monto, dejar vacío.
 - Para capital en Uniones Transitorias: las UT generalmente no tienen capital social; dejar vacío salvo que figure explícitamente un monto.
 - Para dni_socios: los números de DNI argentino no llevan puntos (12345678, no 12.345.678). Identificá el tipo de documento si no es DNI argentino.
@@ -701,6 +702,60 @@ def normalizar_fecha(valor: str) -> str:
     return s
 
 
+# Publicación de la Ley 27.349, que creó la S.A.S.: antes no existía ninguna.
+_LEY_SAS = datetime(2017, 4, 12)
+# Atraso máximo creíble entre el contrato y su publicación. Hay S.A. y S.R.L.
+# inscriptas 5 a 17 años tarde; de 18 para arriba casi siempre es la fecha de
+# nacimiento de un socio. Mismo límite que sqlFechaContrato() en la app web.
+_ANIOS_MAX_ATRASO = 18
+
+
+def _a_datetime(valor: str) -> datetime | None:
+    try:
+        return datetime.strptime(normalizar_fecha(valor), "%d/%m/%Y")
+    except ValueError:
+        return None
+
+
+def descartar_fecha_imposible(fecha_acto: str, fecha_boletin: str, tipo: str,
+                              tipo_acto: str, nacimientos: str) -> str:
+    """
+    Devuelve fecha_acto, o "" si no puede ser la fecha del acto.
+
+    Muchos edictos no dicen cuándo se firmó el contrato, y el modelo completaba
+    el campo con la única fecha del texto: la de nacimiento de un socio. Es
+    mejor un campo vacío (la app usa la fecha de publicación) que uno falso.
+
+    Para cualquier acto: no puede ser la fecha de nacimiento de un socio.
+    Solo para constituciones: tampoco puede ser posterior al boletín, ni
+    anterior en 18 años o más, ni anterior a la ley en una S.A.S. En los demás
+    actos una fecha futura es normal (convocatorias a asamblea).
+    """
+    acto = _a_datetime(fecha_acto)
+    if acto is None:
+        return fecha_acto
+
+    motivo = ""
+    if acto in {_a_datetime(n) for n in nacimientos.split(";")}:
+        motivo = "es la fecha de nacimiento de un socio"
+    elif tipo_acto.strip().lower().startswith("constituci"):
+        boletin = _a_datetime(fecha_boletin)
+        if boletin and acto > boletin:
+            motivo = "es posterior al boletín"
+        elif boletin and (acto.year + _ANIOS_MAX_ATRASO, acto.month, acto.day) <= (
+            boletin.year, boletin.month, boletin.day
+        ):
+            motivo = f"es {_ANIOS_MAX_ATRASO} años o más anterior al boletín"
+        elif re.sub(r"[^a-z]", "", tipo.lower()) == "sas" and acto < _LEY_SAS:
+            motivo = "es anterior a la ley que creó la S.A.S."
+    if not motivo:
+        return fecha_acto
+
+    # Sin la fecha ni el nombre: puede ser un dato personal y el log se guarda.
+    logging.warning(f"      Fecha del acto descartada: {motivo}.")
+    return ""
+
+
 def normalizar_duracion(valor: str) -> str:
     """Duración en años -> solo el número ("99 años" -> "99"). Vacío si no hay
     un número (p.ej. "indeterminado"). El rango lo valida la carga
@@ -751,7 +806,13 @@ def _dict_a_sociedad(datos: dict, fecha_boletin: str, id_boletin: str = "") -> d
     sociedad["Nombre de la sociedad"]                   = str(datos.get("nombre", "")).strip()
     sociedad["CUIT de la sociedad"]                     = normalizar_cuits(str(datos.get("cuit_sociedad", "")))
     sociedad["Tipo de sociedad"]                        = str(datos.get("tipo", "")).strip()
-    sociedad["Fecha del acto"]                   = normalizar_fecha(str(datos.get("fecha_acto", "")))
+    sociedad["Fecha del acto"]                          = descartar_fecha_imposible(
+        normalizar_fecha(str(datos.get("fecha_acto", ""))),
+        fecha_boletin,
+        str(datos.get("tipo", "")),
+        str(datos.get("tipo_acto", "Constitución")),
+        str(datos.get("fechas_nacimiento_socios", "")),
+    )
     sociedad["Capital inicial"]                         = limpiar_capital(str(datos.get("capital", "")))
     sociedad["Duración de la sociedad"]                 = normalizar_duracion(str(datos.get("duracion", "")))
     sociedad["Tipo de acto"]                            = str(datos.get("tipo_acto", "Constitución")).strip()
