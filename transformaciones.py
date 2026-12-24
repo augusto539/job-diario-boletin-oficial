@@ -683,16 +683,31 @@ def completar_persona(cur, pid, profesion, fecha_nacimiento, domicilio_texto, em
     )
 
 
+def _espera_publicacion(cur, sid: int) -> bool:
+    """
+    True si la sociedad existe pero todavía no se publica en la web (alta desde
+    el Registro Nacional, migración 074 de la app web). Una oculta por habeas
+    data NO cuenta: ver resolver_socio_juridico.
+    """
+    cur.execute("SELECT 1 FROM sociedades WHERE id = %s AND NOT publicada AND NOT oculta", (sid,))
+    return cur.fetchone() is not None
+
+
 def resolver_socio_juridico(cur, nombre, cuit_raw, cache: dict):
     """
     Resuelve un socio jurídico a la sociedad real (mismo criterio que el bulk:
     CUIT primero, nombre después). Devuelve (miembro_sid, cuit_fallback,
     nombre_fallback) — si no matchea ninguna sociedad existente, se conserva
     CUIT+nombre en el vínculo como fallback (no se pierde la arista).
+
+    Si la sociedad existe pero está sin publicar también va el fallback: la web
+    esconde los vínculos hacia lo que no se ve, y el socio desaparecería de una
+    ficha pública. Con una OCULTA es al revés: se vincula igual, para que siga
+    escondida; el fallback dejaría su nombre escrito a la vista.
     """
     jcuit = clean_cuit(cuit_raw)
     jnkey = normalizar_nombre(nombre) if not es_vacio(nombre) else None
     sid = resolver_sociedad(cur, jcuit, jnkey, cache)
-    if sid is not None:
+    if sid is not None and not _espera_publicacion(cur, sid):
         return sid, None, None
     return None, jcuit, texto(nombre)

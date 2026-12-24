@@ -70,6 +70,8 @@ COLUMNAS_REQUERIDAS = [
     # Migración 066 de la app web (db/migrations/066_duracion_sociedad.sql) y
     # db/schema.sql del pipeline.
     ("sociedades", "duracion_anios"),
+    # Migración 074 (074_origen_y_publicacion_de_sociedades.sql).
+    ("sociedades", "publicada"),
 ]
 
 
@@ -91,7 +93,7 @@ def verificar_esquema(cur) -> None:
             "A la base le faltan columnas que el job diario necesita: "
             + ", ".join(faltantes)
             + ". Desplegar primero la app web (corre las migraciones de "
-            "db/migrations/, ver 066_duracion_sociedad.sql) y recién después "
+            "db/migrations/, ver 066 y 074) y recién después "
             "volver a correr el job."
         )
 
@@ -280,6 +282,12 @@ def _upgrade_sociedad(cur, sid: int, d: dict, lookups, provincia_id, caches) -> 
     Nunca pisa un valor ya cargado (COALESCE), y nunca toca nombre/
     nombre_normalizado/cuit (identidad — ver resolver_sociedad, que ya decidió
     que esta fila y esa sociedad son la misma).
+
+    Además la publica si estaba sin publicar (alta desde el Registro Nacional,
+    migración 074 de la app web): lo que se carga acá salió en el Boletín, y sin
+    esto el acto no se vería en la web ni en el radar. Vale para cualquier acto,
+    no solo la constitución. No toca `oculta`: una baja por habeas data sigue
+    oculta aunque quede publicada.
     """
     # domicilio_id() no deduplica (ver su docstring: crea SIEMPRE una fila
     # nueva) — evitar llamarlo si la sociedad ya tiene domicilio, para no
@@ -309,7 +317,11 @@ def _upgrade_sociedad(cur, sid: int, d: dict, lookups, provincia_id, caches) -> 
         " estado_ganancias_id = COALESCE(estado_ganancias_id, %s), "
         " estado_iva_id = COALESCE(estado_iva_id, %s), "
         " tipo_match_arca_id = COALESCE(tipo_match_arca_id, %s), "
-        " duracion_anios = COALESCE(duracion_anios, %s) "
+        " duracion_anios = COALESCE(duracion_anios, %s), "
+        # now() es el inicio de la transacción, igual que el created_at del
+        # boletín: así run_diario sabe cuáles se publicaron en esta corrida.
+        " publicada_en = CASE WHEN publicada THEN publicada_en ELSE now() END, "
+        " publicada = true "
         "WHERE id = %s",
         (
             tipo_soc_id(lookups["tipo_soc"], d["tipo"]),

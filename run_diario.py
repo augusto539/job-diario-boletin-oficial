@@ -440,11 +440,26 @@ def _calcular_resultado_corrida(pendientes: dict) -> dict | None:
         )
         nombres_normalizados_nuevas = [r[0] for r in cur.fetchall()]
 
+        # Las que esperaban publicación y se publicaron por un acto de hoy (ver
+        # _upgrade_sociedad). Van en el mail para poder revisarlas: si el edicto
+        # no trae CUIT se reconocen por nombre, y una vieja puede ser homónima.
+        cur.execute(
+            """
+            SELECT s.id, s.nombre, s.fecha_constitucion
+            FROM sociedades s
+            WHERE s.visible AND s.publicada_en IN (SELECT created_at FROM boletines WHERE id_pdf = ANY(%s))
+            ORDER BY s.nombre
+            """,
+            (ids,),
+        )
+        publicadas = cur.fetchall()
+
         return {
             "sociedades_nuevas": soc_nuevas,
             "personas_nuevas": per_nuevas,
             "actualizaciones": soc_actualizadas + per_actualizadas,
             "nombres_normalizados_nuevas": nombres_normalizados_nuevas,
+            "publicadas": publicadas,
         }
     finally:
         conn.close()
@@ -504,6 +519,11 @@ def _enviar_resultado(resultado: dict, detalle_sociedades: str):
         f"Actualizaciones (sociedades con acto nuevo + personas con vínculo nuevo): "
         f"{resultado['actualizaciones']}\n"
     )
+    if resultado["publicadas"]:
+        cuerpo += "\nEstaban sin publicar y se publicaron por un acto de hoy (revisar que sean la misma):\n"
+        for sid, nombre, constitucion in resultado["publicadas"]:
+            desde = f", constituida el {constitucion:%d/%m/%Y}" if constitucion else ""
+            cuerpo += f"  {nombre}{desde} - https://ingcome.com.ar/sociedad/{sid}\n"
     if detalle_sociedades:
         cuerpo += f"\nSociedades nuevas:\n{'=' * 60}\n\n{detalle_sociedades}\n"
     try:
