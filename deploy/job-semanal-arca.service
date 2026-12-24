@@ -1,8 +1,10 @@
 [Unit]
 Description=Job semanal - padrones ARCA y Registro Nacional de Sociedades (contenedor)
 # Misma imagen que el job diario, otro comando (python -m arca_semanal).
-# Guarda todo en el esquema PRIVADO "arca" de Postgres (migración 057 del repo
-# WEB): no publica nada ni notifica a nadie; solo manda un resumen por mail.
+# Guarda los padrones en el esquema PRIVADO "arca" de Postgres (migración 057
+# del repo WEB) y al final completa el CUIT, la actividad y la situación fiscal
+# de las sociedades cargadas sin CUIT (arca_semanal/completar.py): eso sí se ve
+# en la web. ARCA_COMPLETAR_CUIT=0 en el .env lo apaga. Manda un resumen por mail.
 # Plan completo: PLAN_job_semanal_ARCA.md (repo "Info Boletin Oficial").
 After=network-online.target docker.service
 Wants=network-online.target

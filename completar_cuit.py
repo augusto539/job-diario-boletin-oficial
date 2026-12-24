@@ -6,7 +6,9 @@ nombre contra el Registro Nacional de Sociedades. Una sociedad recién publicada
 suele no estar todavía en el Registro (o el padrón del servidor es viejo), queda
 «sin match» y nadie la vuelve a buscar. Este script repite el cruce contra las
 tablas `arca.*`, que el job semanal mantiene al día: no descarga nada, no usa la
-API de Claude y no lee los CSV.
+API de Claude y no lee los CSV. El job semanal lo corre solo después de actualizar
+los padrones (arca_semanal/completar.py); a mano sirve para simular o para una
+tanda más grande que el tope de ese paso.
 
 Qué completa, igual que la carga diaria: CUIT, tipo de match, empleador, estado
 de Ganancias y de IVA (padrón de AFIP) y actividades CLAE. Solo rellena lo que

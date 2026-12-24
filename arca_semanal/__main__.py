@@ -8,7 +8,9 @@ Orquestador del job semanal (PLAN_job_semanal_ARCA.md §2):
   4. controles de cordura  → si falla: "abortada", no se toca nada
   5. comparación y aplicación en SQL, en una transacción
   6. CSV del job diario (solo con ARCA_ACTUALIZAR_CSV_JOB_DIARIO=1) e histórico
-  7. limpieza y mail de resumen
+  7. limpieza
+  8. CUIT de las sociedades cargadas sin él (completar.py; ARCA_COMPLETAR_CUIT=0 lo apaga)
+  9. mail de resumen
 
 Ejemplos:
   python -m arca_semanal                                  # corrida normal (las dos fuentes)
@@ -33,7 +35,7 @@ import time
 from datetime import date
 from pathlib import Path
 
-from . import base, config, fuentes, historico, parseo, resumen
+from . import base, completar, config, fuentes, historico, parseo, resumen
 
 log = logging.getLogger("arca_semanal")
 
@@ -243,6 +245,8 @@ def main(argv=None) -> int:
     ap.add_argument("--sin-mail", action="store_true")
     ap.add_argument("--no-instalar-csv", action="store_true",
                     help="no reemplaza los CSV del job diario aunque el flag esté encendido")
+    ap.add_argument("--no-completar-cuit", action="store_true",
+                    help="no completa el CUIT de las sociedades cargadas sin él")
     ap.add_argument("--solo-parseo", metavar="DIR", help="no toca la base: solo genera CSV/TSV en DIR")
     args = ap.parse_args(argv)
 
@@ -264,16 +268,18 @@ def main(argv=None) -> int:
     finally:
         conn.close()
 
+    cuit = {"estado": "apagado"} if args.no_completar_cuit else completar.completar()
+
     try:
         extra = historico.sincronizar()
     except Exception:
         log.exception("Falló la copia del histórico al bucket (no afecta a la base)")
         extra = "Histórico en el bucket: error inesperado al subir (ver el log)"
-    asunto, cuerpo = resumen.armar(informes, extra)
+    asunto, cuerpo = resumen.armar(informes, extra, cuit)
     log.info(f"{asunto}\n{cuerpo}")
     if not args.sin_mail:
         resumen.enviar(asunto, cuerpo)
-    return 1 if any(i["estado"] == "error" for i in informes) else 0
+    return 1 if any(i["estado"] == "error" for i in [*informes, cuit]) else 0
 
 
 if __name__ == "__main__":

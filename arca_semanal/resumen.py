@@ -10,12 +10,31 @@ log = logging.getLogger("arca_semanal.resumen")
 _NOMBRES = {"afip": "Padrón de ARCA", "registro_nacional": "Registro Nacional de Sociedades"}
 
 
-def armar(informes: list[dict], extra: str | None = None) -> tuple[str, str]:
+def _lineas_cuit(cuit: dict) -> list[str]:
+    lineas = ["== CUIT de sociedades cargadas sin él ==", f"Estado: {cuit['estado']}"]
+    if cuit.get("motivo"):
+        lineas.append(f"Motivo: {cuit['motivo']}")
+    if "completadas" in cuit:
+        lineas.append(f"Completadas: {cuit['completadas']}"
+                      + (f" ({cuit['con_actividad']} con actividad)" if cuit["completadas"] else ""))
+        lineas.append(f"Dudosas, para revisar a mano: {cuit['revisar']} | "
+                      f"Todavía no están en el Registro: {cuit['no_estan']}")
+    if cuit.get("informe"):
+        lineas.append(f"Lista para deshacer: ARCA/CUIT completados/{cuit['informe']}")
+    return lineas + [""]
+
+
+def armar(informes: list[dict], extra: str | None = None, cuit: dict | None = None) -> tuple[str, str]:
+    cuit = cuit or {"estado": "apagado"}
     estados = {i["estado"] for i in informes}
+    if cuit["estado"] in ("error", "abortada"):
+        estados.add(cuit["estado"])
     if estados & {"error", "abortada"}:
         asunto = "[Boletín Oficial] Job semanal ARCA: REVISAR (abortado o con error)"
     elif "ok" in estados:
         asunto = "[Boletín Oficial] Job semanal ARCA: padrones actualizados"
+    elif cuit.get("completadas"):
+        asunto = "[Boletín Oficial] Job semanal ARCA: CUIT completados"
     else:
         asunto = "[Boletín Oficial] Job semanal ARCA: sin cambios"
 
@@ -45,10 +64,13 @@ def armar(informes: list[dict], extra: str | None = None) -> tuple[str, str]:
         if i.get("csv_job_diario"):
             lineas.append(f"CSV del job diario: {i['csv_job_diario']}")
         lineas.append("")
+    if cuit["estado"] != "apagado":
+        lineas += _lineas_cuit(cuit)
     if extra:
         lineas.append(extra)
         lineas.append("")
-    lineas.append("Nada de esto se publica: queda en el esquema privado 'arca' de la base.")
+    lineas.append("Los padrones quedan en el esquema privado 'arca' de la base; a la web solo llegan "
+                  "los CUIT completados, con su actividad y situación fiscal.")
     return asunto, "\n".join(lineas)
 
 

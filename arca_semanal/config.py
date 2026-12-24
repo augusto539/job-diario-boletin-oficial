@@ -1,6 +1,7 @@
 """Configuración del job semanal: rutas, URLs y umbrales de los controles."""
 
 import os
+from datetime import date
 from pathlib import Path
 
 
@@ -35,6 +36,13 @@ URL_CKAN_RN = os.environ.get(
 ACTUALIZAR_CSV_JOB_DIARIO = _flag("ARCA_ACTUALIZAR_CSV_JOB_DIARIO")
 # Saltea el control de "tope de cambios" (para una semana anómala legítima).
 FORZAR = _flag("ARCA_FORZAR")
+
+# Último paso: completar el CUIT de las sociedades cargadas sin él (completar.py).
+# Prendido por defecto; ARCA_COMPLETAR_CUIT=0 lo apaga sin tocar los padrones.
+COMPLETAR_CUIT = os.environ.get("ARCA_COMPLETAR_CUIT", "1").strip().lower() not in ("0", "false", "no")
+CUIT_DESDE = date(2017, 1, 1)                     # primera publicación que se revisa: toda la base
+CUIT_TOPE = int(os.environ.get("ARCA_CUIT_TOPE", "800"))   # más que esto en una semana es raro: no se aplica
+CUIT_DIR = ARCA_DIR / "CUIT completados"          # la lista de cada corrida, para deshacerla
 
 # Advisory lock: sigue la serie del job diario (727001 cargar_incremental,
 # 727002 notificaciones, 727003 reproceso histórico).
